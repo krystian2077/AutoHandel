@@ -28,8 +28,10 @@ jobs:
       - name: Install MAUI workload
         run: dotnet workload install maui-windows
 
+      # Same configuration as the build: a Release build of the MAUI app needs the win-x64 runtime pack,
+      # which a default (Debug) restore does not download (error NETSDK1112).
       - name: Restore
-        run: dotnet restore AutoHandel.sln
+        run: dotnet restore AutoHandel.sln -p:Configuration=Release
 
       - name: Check formatting
         run: dotnet format AutoHandel.sln --verify-no-changes --no-restore
