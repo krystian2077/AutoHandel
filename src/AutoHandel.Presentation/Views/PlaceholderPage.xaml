@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Shared page for modules that are not built yet. It shows only static texts from AppResources,
+    so it has no view model and no bindings (x:DataType is needed only where {Binding} is used).
+-->
+<ContentPage
+    x:Class="AutoHandel.Presentation.Views.PlaceholderPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:strings="clr-namespace:AutoHandel.Presentation.Resources.Strings">
+
+    <Border
+        Padding="{StaticResource CardPadding}"
+        HorizontalOptions="Center"
+        MaximumWidthRequest="520"
+        Style="{StaticResource Card}"
+        VerticalOptions="Center">
+        <VerticalStackLayout Spacing="{StaticResource SpacingS}">
+            <Label
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource SectionTitle}"
+                Text="{x:Static strings:AppResources.PlaceholderTitle}" />
+            <Label
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource SecondaryText}"
+                Text="{x:Static strings:AppResources.PlaceholderMessage}" />
+        </VerticalStackLayout>
+    </Border>
+
+</ContentPage>

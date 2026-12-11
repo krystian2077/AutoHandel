@@ -1,44 +1,72 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
-<ResourceDictionary 
+<!--
+    Design tokens (documentation chapter 21). Every colour, spacing and font size used in views comes from here,
+    so dark mode or a new accent colour is a change in one file, not in every view.
+    Names follow docs/NAMING.md (Tlo = Background, Karta = Surface, ...). Each colour has a Light and a Dark variant;
+    Styles.xaml picks the right one with AppThemeBinding.
+-->
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
+    <!-- Colour tokens: light / dark -->
+    <Color x:Key="BackgroundLight">#F5F6F8</Color>
+    <Color x:Key="BackgroundDark">#111318</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#1B1E24</Color>
+    <Color x:Key="TextPrimaryLight">#1A1D23</Color>
+    <Color x:Key="TextPrimaryDark">#E8EAED</Color>
+    <Color x:Key="TextSecondaryLight">#5F6673</Color>
+    <Color x:Key="TextSecondaryDark">#9AA1AD</Color>
+    <Color x:Key="AccentLight">#2563EB</Color>
+    <Color x:Key="AccentDark">#5B8DEF</Color>
+    <Color x:Key="ProfitLight">#16A34A</Color>
+    <Color x:Key="ProfitDark">#4ADE80</Color>
+    <Color x:Key="WarningLight">#D97706</Color>
+    <Color x:Key="WarningDark">#FBBF24</Color>
+    <Color x:Key="LossLight">#DC2626</Color>
+    <Color x:Key="LossDark">#F87171</Color>
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <!-- Supporting tokens (not in the PDF table): card borders and text on the accent colour -->
+    <Color x:Key="BorderLight">#E3E5E9</Color>
+    <Color x:Key="BorderDark">#2C313A</Color>
+    <Color x:Key="TextOnAccentLight">#FFFFFF</Color>
+    <Color x:Key="TextOnAccentDark">#111318</Color>
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <!-- Vehicle status badges: the same colour everywhere (tables, cards, dashboard, PDF) -->
+    <Color x:Key="StatusOpportunity">#6B7280</Color>
+    <Color x:Key="StatusPurchased">#2563EB</Color>
+    <Color x:Key="StatusInTransit">#7C3AED</Color>
+    <Color x:Key="StatusInPreparation">#D97706</Color>
+    <Color x:Key="StatusForSale">#16A34A</Color>
+    <Color x:Key="StatusReserved">#0D9488</Color>
+    <Color x:Key="StatusSold">#1E3A8A</Color>
+    <Color x:Key="StatusAbandoned">#9CA3AF</Color>
 
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
+    <!-- Spacing: 4 / 8 / 12 / 16 / 24 / 32 px -->
+    <x:Double x:Key="SpacingXS">4</x:Double>
+    <x:Double x:Key="SpacingS">8</x:Double>
+    <x:Double x:Key="SpacingM">12</x:Double>
+    <x:Double x:Key="SpacingL">16</x:Double>
+    <x:Double x:Key="SpacingXL">24</x:Double>
+    <x:Double x:Key="SpacingXXL">32</x:Double>
+    <Thickness x:Key="PagePadding">32,24</Thickness>
+    <Thickness x:Key="CardPadding">24</Thickness>
+    <Thickness x:Key="ButtonPadding">16,8</Thickness>
 
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
-    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
-    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
-    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+    <!-- Shape: 8 px for fields and buttons, 12 px for cards -->
+    <x:Int32 x:Key="ControlCornerRadius">8</x:Int32>
+    <x:Double x:Key="CardCornerRadius">12</x:Double>
 
-    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
-    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
-    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
-    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
-    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
-    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
-    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
-    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+    <!-- Type scale: caption / body / emphasis / section title / screen title / KPI -->
+    <x:Double x:Key="FontSizeCaption">12</x:Double>
+    <x:Double x:Key="FontSizeBody">14</x:Double>
+    <x:Double x:Key="FontSizeEmphasis">16</x:Double>
+    <x:Double x:Key="FontSizeSectionTitle">20</x:Double>
+    <x:Double x:Key="FontSizeScreenTitle">28</x:Double>
+    <x:Double x:Key="FontSizeKpi">40</x:Double>
+
+    <!-- Side menu -->
+    <x:Double x:Key="FlyoutWidth">240</x:Double>
+
 </ResourceDictionary>

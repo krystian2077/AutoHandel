@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Settings: for now only the theme switch (documentation chapter 21, "Tryb ciemny").
+    x:DataType makes the bindings compiled: a wrong property name is a build error, not a silent runtime bug.
+-->
+<ContentPage
+    x:Class="AutoHandel.Presentation.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:strings="clr-namespace:AutoHandel.Presentation.Resources.Strings"
+    xmlns:vm="clr-namespace:AutoHandel.Presentation.ViewModels"
+    x:DataType="vm:SettingsViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout
+            MaximumWidthRequest="720"
+            Padding="{StaticResource PagePadding}"
+            HorizontalOptions="Start"
+            Spacing="{StaticResource SpacingXL}">
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingM}">
+                    <Label Style="{StaticResource SectionTitle}" Text="{x:Static strings:AppResources.SettingsAppearance}" />
+                    <Label Text="{x:Static strings:AppResources.SettingsThemeLabel}" />
+                    <Picker
+                        ItemDisplayBinding="{Binding Name, x:DataType=vm:ThemeOption}"
+                        ItemsSource="{Binding ThemeOptions}"
+                        SelectedItem="{Binding SelectedTheme}"
+                        WidthRequest="280"
+                        HorizontalOptions="Start" />
+                    <Label Style="{StaticResource Caption}" Text="{x:Static strings:AppResources.SettingsThemeHint}" />
+                    <Button
+                        Command="{Binding ApplyThemeCommand}"
+                        HorizontalOptions="Start"
+                        Style="{StaticResource PrimaryButton}"
+                        Text="{x:Static strings:AppResources.SettingsApply}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

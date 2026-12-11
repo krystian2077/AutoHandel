@@ -4,6 +4,8 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.1.0] – 2026-12-11 (lab 1)
+
 ### Added
 - Solution `AutoHandel.sln` with 4 projects (Domain, Application, Infrastructure, Presentation – MAUI, Windows only)
   and 4 xUnit test projects; references follow the Clean Architecture dependency rule.
@@ -18,4 +20,14 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 - `db/scaffold.ps1`: database-first scaffold of 33 entities into `Domain/Entities` and `AutoHandelDbContext`
   into `Infrastructure/Persistence`.
 - `AutoHandelDbContext.Partial.cs`: global soft-delete query filters (`IsActive`) for 32 entities.
+- Presentation shell: `AppShell` with a locked flyout menu (Pulpit, Handel, Serwis, Analizy, Kartoteki,
+  Ustawienia) and placeholder pages for all modules; routes in `Navigation/Routes.cs`.
+- Design system: colour, spacing, radius and font-size tokens (`Colors.xaml`), implicit and named styles
+  (`Styles.xaml`), light and dark theme via `AppThemeBinding`.
+- Hand-written MVVM helpers: `ViewModelBase` (`INotifyPropertyChanged`, `SetProperty`, `IsBusy`),
+  `RelayCommand`, `AsyncRelayCommand` (blocks double execution, routes errors to `IErrorHandler`).
+- Services: `IDialogService`, `INavigationService` (Shell), `IThemeService` (saved in preferences),
+  global `IErrorHandler` hooked to unhandled exceptions.
+- Settings page with a theme picker (system / light / dark); UI texts in `Resources/Strings/AppResources.resx`.
+- `README.md` (description, screenshot, run in 5 steps, architecture), ADR 001–016 in `docs/adr/`.
 - Project documentation in `docs/` and Claude Code commands in `.claude/commands/`.
