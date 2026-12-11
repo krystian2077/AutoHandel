@@ -1,14 +1,115 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Main window (documentation chapter 22): side menu (flyout) with six groups; inside a group the modules are tabs.
+    Pages are created by DI (registered in MauiProgram), so a page can receive its view model in the constructor.
+    Modules without a screen yet use the shared PlaceholderPage; each gets its own page in its build step.
+-->
 <Shell
     x:Class="AutoHandel.Presentation.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:AutoHandel.Presentation"
-    Title="AutoHandel">
+    xmlns:nav="clr-namespace:AutoHandel.Presentation.Navigation"
+    xmlns:strings="clr-namespace:AutoHandel.Presentation.Resources.Strings"
+    xmlns:views="clr-namespace:AutoHandel.Presentation.Views"
+    Title="{x:Static strings:AppResources.AppTitle}"
+    FlyoutBehavior="Locked"
+    FlyoutWidth="{StaticResource FlyoutWidth}">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.FlyoutHeader>
+        <Label
+            Margin="{StaticResource CardPadding}"
+            Style="{StaticResource SectionTitle}"
+            Text="{x:Static strings:AppResources.AppTitle}" />
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="{x:Static strings:AppResources.GroupDesktop}">
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleDashboard}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Dashboard}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:AppResources.GroupTrade}">
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleVehicles}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Vehicles}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModulePurchases}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Purchases}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleSales}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Sales}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleCustomers}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Customers}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:AppResources.GroupService}">
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleCostsAndService}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.CostsAndService}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:AppResources.GroupAnalytics}">
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleImportCalculator}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.ImportCalculator}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleAnalytics}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Analytics}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleDocuments}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Documents}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:AppResources.GroupRecords}">
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsBrands}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Brands}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsModels}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Models}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsCountries}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Countries}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsLocations}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Locations}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsPurchaseSources}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.PurchaseSources}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsServiceProviders}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.ServiceProviders}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsCostCategories}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.CostCategories}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsTaxScenarios}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.TaxScenarios}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="{x:Static strings:AppResources.GroupSettings}">
+        <ShellContent
+            Title="{x:Static strings:AppResources.SettingsTitle}"
+            ContentTemplate="{DataTemplate views:SettingsPage}"
+            Route="{x:Static nav:Routes.Settings}" />
+    </FlyoutItem>
 
 </Shell>

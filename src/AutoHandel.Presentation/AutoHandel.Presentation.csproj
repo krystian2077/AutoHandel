@@ -18,14 +18,27 @@
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <!-- The default (neutral) resources are Polish, so no satellite assembly lookup is needed. -->
+    <NeutralLanguage>pl-PL</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
     <MauiImage Include="Resources\Images\*" />
-    <MauiFont Include="Resources\Fonts\*" />
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UI texts. AppResources.Designer.cs is generated from the resx by Rider/Visual Studio when the resx
+         is saved (PublicResXFileCodeGenerator: public class, usable from XAML via x:Static). -->
+    <EmbeddedResource Update="Resources\Strings\AppResources.resx"
+                      Generator="PublicResXFileCodeGenerator"
+                      LastGenOutput="AppResources.Designer.cs" />
+    <Compile Update="Resources\Strings\AppResources.Designer.cs"
+             DesignTime="True"
+             AutoGen="True"
+             DependentUpon="AppResources.resx" />
   </ItemGroup>
 
   <ItemGroup>

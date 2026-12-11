@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish UI texts. Never hard-code UI text in XAML or C#: add a key here and use AppResources.Key. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>AutoHandel</value>
+    <comment>Window and side menu title</comment>
+  </data>
+  <data name="GroupDesktop" xml:space="preserve">
+    <value>Pulpit</value>
+  </data>
+  <data name="GroupTrade" xml:space="preserve">
+    <value>Handel</value>
+  </data>
+  <data name="GroupService" xml:space="preserve">
+    <value>Serwis</value>
+  </data>
+  <data name="GroupAnalytics" xml:space="preserve">
+    <value>Analizy</value>
+  </data>
+  <data name="GroupRecords" xml:space="preserve">
+    <value>Kartoteki</value>
+  </data>
+  <data name="GroupSettings" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="ModuleDashboard" xml:space="preserve">
+    <value>Kokpit</value>
+  </data>
+  <data name="ModuleVehicles" xml:space="preserve">
+    <value>Pojazdy</value>
+  </data>
+  <data name="ModulePurchases" xml:space="preserve">
+    <value>Zakupy</value>
+  </data>
+  <data name="ModuleSales" xml:space="preserve">
+    <value>Sprzedaż</value>
+  </data>
+  <data name="ModuleCustomers" xml:space="preserve">
+    <value>Klienci</value>
+  </data>
+  <data name="ModuleCostsAndService" xml:space="preserve">
+    <value>Koszty i serwis</value>
+  </data>
+  <data name="ModuleImportCalculator" xml:space="preserve">
+    <value>Kalkulator importu</value>
+  </data>
+  <data name="ModuleAnalytics" xml:space="preserve">
+    <value>Analityka</value>
+  </data>
+  <data name="ModuleDocuments" xml:space="preserve">
+    <value>Dokumenty</value>
+  </data>
+  <data name="RecordsBrands" xml:space="preserve">
+    <value>Marki</value>
+  </data>
+  <data name="RecordsModels" xml:space="preserve">
+    <value>Modele</value>
+  </data>
+  <data name="RecordsCountries" xml:space="preserve">
+    <value>Kraje</value>
+  </data>
+  <data name="RecordsLocations" xml:space="preserve">
+    <value>Lokalizacje</value>
+  </data>
+  <data name="RecordsPurchaseSources" xml:space="preserve">
+    <value>Źródła zakupu</value>
+  </data>
+  <data name="RecordsServiceProviders" xml:space="preserve">
+    <value>Usługodawcy</value>
+  </data>
+  <data name="RecordsCostCategories" xml:space="preserve">
+    <value>Kategorie kosztów</value>
+  </data>
+  <data name="RecordsTaxScenarios" xml:space="preserve">
+    <value>Scenariusze podatkowe</value>
+  </data>
+  <data name="PlaceholderTitle" xml:space="preserve">
+    <value>Moduł w przygotowaniu</value>
+    <comment>Empty module page</comment>
+  </data>
+  <data name="PlaceholderMessage" xml:space="preserve">
+    <value>Ten ekran powstanie w kolejnych etapach projektu. Menu i nawigacja już działają.</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Wygląd</value>
+  </data>
+  <data name="SettingsThemeLabel" xml:space="preserve">
+    <value>Motyw aplikacji</value>
+  </data>
+  <data name="SettingsThemeHint" xml:space="preserve">
+    <value>Tryb ciemny zmienia tylko tła i teksty; zdjęcia aut i wykresy zostają bez zmian.</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>Zastosuj</value>
+    <comment>Applies the selected theme</comment>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Jak w systemie</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Jasny</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Ciemny</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Wystąpił błąd</value>
+    <comment>Title of the error dialog</comment>
+  </data>
+  <data name="ErrorUnexpected" xml:space="preserve">
+    <value>Coś poszło nie tak. Spróbuj ponownie, a jeśli błąd się powtórzy, uruchom aplikację jeszcze raz.</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+</root>
