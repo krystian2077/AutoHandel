@@ -95,3 +95,22 @@ dotnet_diagnostic.CA1848.severity = suggestion # LoggerMessage delegates: Serilo
 [tests/**.cs]
 # Test names use underscores: Method_Condition_ExpectedResult.
 dotnet_diagnostic.CA1707.severity = none
+
+# Scaffolded by db/scaffold.ps1 and overwritten on every run, so they are never edited by hand.
+# The scaffolder always writes `using System;` etc., which ImplicitUsings make redundant (IDE0005).
+# It also writes UTF-8 with BOM. Only these rules are relaxed; hand-written partials
+# (*.Behavior.cs, *.Partial.cs) keep the normal ones.
+[src/AutoHandel.Domain/Entities/*.cs]
+charset = utf-8-bom
+dotnet_diagnostic.IDE0005.severity = none
+
+[src/AutoHandel.Domain/Entities/*.Behavior.cs]
+charset = utf-8
+dotnet_diagnostic.IDE0005.severity = warning
+
+[src/AutoHandel.Infrastructure/Persistence/AutoHandelDbContext.cs]
+charset = utf-8-bom
+dotnet_diagnostic.IDE0005.severity = none
+# DbSet properties are set by EF Core; the build hides CS8618 through EF's suppressor,
+# but `dotnet format` does not load it.
+dotnet_diagnostic.CS8618.severity = none
