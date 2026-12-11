@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Architecture tests load every layer to check the dependency rule.
+         TODO(krystian): Presentation (net10.0-windows) is added when the first Presentation rule is written. -->
+    <ProjectReference Include="..\..\src\AutoHandel.Domain\AutoHandel.Domain.csproj" />
+    <ProjectReference Include="..\..\src\AutoHandel.Application\AutoHandel.Application.csproj" />
+    <ProjectReference Include="..\..\src\AutoHandel.Infrastructure\AutoHandel.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
