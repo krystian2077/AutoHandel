@@ -11,7 +11,7 @@
 
     <ApplicationTitle>AutoHandel</ApplicationTitle>
     <ApplicationId>pl.autohandel.app</ApplicationId>
-    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
     <!-- Unpackaged app: runs as a plain .exe, no MSIX needed. -->
