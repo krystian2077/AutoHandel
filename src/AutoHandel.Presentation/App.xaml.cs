@@ -3,7 +3,8 @@ using AutoHandel.Presentation.Resources.Strings;
 
 namespace AutoHandel.Presentation;
 
-public partial class App : Application
+// Full name: inside AutoHandel.* the bare word "Application" means our AutoHandel.Application namespace.
+public partial class App : Microsoft.Maui.Controls.Application
 {
     private readonly IErrorHandler _errorHandler;
 

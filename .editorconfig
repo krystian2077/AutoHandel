@@ -103,6 +103,8 @@ dotnet_diagnostic.CA1848.severity = suggestion # LoggerMessage delegates: Serilo
 [tests/**.cs]
 # Test names use underscores: Method_Condition_ExpectedResult.
 dotnet_diagnostic.CA1707.severity = none
+# Test methods are named by behaviour, not by return type, so no "Async" suffix.
+dotnet_naming_rule.async_methods_end_with_async.severity = none
 
 # Scaffolded by db/scaffold.ps1 and overwritten on every run, so they are never edited by hand.
 # The scaffolder always writes `using System;` etc., which ImplicitUsings make redundant (IDE0005).

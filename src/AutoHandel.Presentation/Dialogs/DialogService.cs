@@ -10,5 +10,5 @@ public sealed class DialogService : IDialogService
 
     // The app has one window; before it exists there is nothing to show a dialog on.
     private static Page? CurrentPage() =>
-        Application.Current is { Windows.Count: > 0 } app ? app.Windows[0].Page : null;
+        Microsoft.Maui.Controls.Application.Current is { Windows.Count: > 0 } app ? app.Windows[0].Page : null;
 }

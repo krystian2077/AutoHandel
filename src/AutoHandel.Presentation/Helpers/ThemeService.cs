@@ -20,9 +20,10 @@ public sealed class ThemeService(IPreferences preferences) : IThemeService
 
     private static void Apply(AppTheme theme)
     {
-        if (Application.Current is not null)
+        // Full name: "Application" alone would mean the AutoHandel.Application namespace.
+        if (Microsoft.Maui.Controls.Application.Current is { } app)
         {
-            Application.Current.UserAppTheme = theme;
+            app.UserAppTheme = theme;
         }
     }
 }
