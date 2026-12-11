@@ -14,4 +14,8 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
   real NBP rates, consignment, sales S1/S2, costs, service tasks, photos, price history, reservation). Idempotent.
 - `db/101_widen_exchange_rates.sql`: exchange-rate columns `decimal(10,4)` → `decimal(12,6)` (exact JPY rates).
 - `db/check_schema.sql`: read-only summary of tables, foreign keys and indexes (33 tables, 46 FKs, 99 indexes).
+- EF Core 10.0.16 (SqlServer, Design) in Infrastructure; local tool `dotnet-ef` 10.0.16 (`dotnet-tools.json`).
+- `db/scaffold.ps1`: database-first scaffold of 33 entities into `Domain/Entities` and `AutoHandelDbContext`
+  into `Infrastructure/Persistence`.
+- `AutoHandelDbContext.Partial.cs`: global soft-delete query filters (`IsActive`) for 32 entities.
 - Project documentation in `docs/` and Claude Code commands in `.claude/commands/`.
