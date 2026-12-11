@@ -50,6 +50,8 @@ Generated\ Files/
 # NUnit
 *.VisualState.xml
 TestResult.xml
+# dotnet test --results-directory (CI and local coverage runs)
+TestResults/
 nunit-*.xml
 
 # Build Results of an ATL Project

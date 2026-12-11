@@ -22,6 +22,11 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
   and a startup log line with the version. Packages: Serilog.Extensions.Logging 10.0.0, Serilog.Sinks.File 7.0.0.
 - Integration tests (`Category=Integration`) on `AUTOHANDEL_TEST_DB`, recreated from `db/001`, `002`, `101`:
   soft delete with audit, update with audit of changed columns only.
+- Architecture tests (TngTech.ArchUnitNET.xUnit 0.13.5): dependency rule for Domain, Application and Presentation
+  (Infrastructure only in `MauiProgram`), no EF Core in Domain and Application, `Handler` and `ViewModel` suffixes.
+  The MAUI Presentation dll is read from its build output.
+- CI: `.github/workflows/ci.yml` on `windows-latest` – format check, Release build, all tests including integration
+  tests on LocalDB, test results and coverage as an artifact.
 
 ### Changed
 - Presentation uses the full name `Microsoft.Maui.Controls.Application`, because `Application` now also

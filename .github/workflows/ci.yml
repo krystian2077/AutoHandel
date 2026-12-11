@@ -1,0 +1,51 @@
+# Every push and pull request: formatting, build without warnings, all tests (PDF ch. 25).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+# The workflow only reads the code; it never writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest # MAUI for Windows needs a Windows runner
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # Integration tests recreate this database from the db/ scripts on LocalDB.
+      # Windows authentication, no password, so this is not a secret.
+      AUTOHANDEL_TEST_DB: Server=(localdb)\MSSQLLocalDB;Database=AutoHandel_Test;Trusted_Connection=True;TrustServerCertificate=True
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui-windows
+
+      - name: Restore
+        run: dotnet restore AutoHandel.sln
+
+      - name: Check formatting
+        run: dotnet format AutoHandel.sln --verify-no-changes --no-restore
+
+      - name: Build (warnings are errors)
+        run: dotnet build AutoHandel.sln -c Release --no-restore
+
+      - name: Start LocalDB
+        run: sqllocaldb start MSSQLLocalDB
+
+      - name: Test
+        run: dotnet test AutoHandel.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+
+      - name: Upload test results and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
