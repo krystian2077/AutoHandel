@@ -1,3 +1,4 @@
+using AutoHandel.Application;
 using AutoHandel.Presentation.Dialogs;
 using AutoHandel.Presentation.Helpers;
 using AutoHandel.Presentation.Navigation;
@@ -18,6 +19,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
+        builder.Services.AddApplication();
         AddServices(builder.Services);
         AddViews(builder.Services);
 

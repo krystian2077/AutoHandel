@@ -4,6 +4,19 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+- `Domain/Common`: `Error`, `Result`, `Result<T>` (business failures as values, ADR-006) and `IResultFactory`.
+- `Application/Common`: CQRS-lite without MediatR – `ICommandHandler`, `IQueryHandler`, `IDispatcher`
+  (a DI scope per call) with decorators Logging → Authorization (pass-through until F8) → Validation
+  (FluentValidation); `ListCriteria`, `PagedResult<T>`; ports `IClock`, `ICurrentUser`; `AddApplication()`.
+- Packages: FluentValidation 12.2.0, Microsoft.Extensions.DependencyInjection/Logging.Abstractions 10.0.16,
+  NSubstitute 6.2.0, AwesomeAssertions 9.6.0 (tests).
+- Unit tests for `Result` and `ValidationDecorator` (15 tests).
+
+### Changed
+- Presentation uses the full name `Microsoft.Maui.Controls.Application`, because `Application` now also
+  names the `AutoHandel.Application` namespace.
+
 ## [0.1.0] – 2026-12-11 (lab 1)
 
 ### Added
