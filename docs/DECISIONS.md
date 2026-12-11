@@ -24,6 +24,9 @@ under "Open", ask Krystian (in Polish).
 - **Lab 1:** Saturday 12.12.2026, 18:00. Scope: database + menu/navigation (plan: "Ścieżka na lab 1").
 - **After the labs:** F6 customer & service, F7 finance, F8 company & security, F9 market & integrations, F10 product 1.0.
 - **Out of scope:** leasing and credit.
+- **Exchange rates `decimal(12,6)`** (11.12.2026, deviation from PDF ch. 20, which says `decimal(10,4)`): NBP quotes
+  JPY with 6 decimals (0.024677); 4 decimals gave ~56 zł error per car. Changed by `db/101_widen_exchange_rates.sql`
+  (Purchase, VehicleCost, SalesDocument `NbpRate`). Script order on a new database: 001, 002, 101, 003.
 
 ## Open (confirm with Krystian)
 - [ ] GitHub repository name; private until the end of the semester, public afterwards (portfolio)? Recommended: private now.
@@ -32,3 +35,4 @@ under "Open", ask Krystian (in Polish).
 - [ ] GUS BIR key (application; a public test key exists) – needed in step 5.5.
 - [ ] KSeF test environment token – needed in F9.
 - [ ] Excise rates for HEV/PHEV in 2026 – check the act before step 2.5.
+- [ ] Consignment (Z9): is the consignment contract stored as a `Purchase` row? Demo data has none. Decide before step 4.2.
