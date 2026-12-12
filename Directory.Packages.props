@@ -2,7 +2,7 @@
   <!-- Central package versions. Projects use <PackageReference Include="..." /> without Version. -->
   <ItemGroup Label="Presentation">
     <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.20" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup Label="Application">
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
