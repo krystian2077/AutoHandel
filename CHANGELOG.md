@@ -12,6 +12,16 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 - Packages: FluentValidation 12.2.0, Microsoft.Extensions.DependencyInjection/Logging.Abstractions 10.0.16,
   NSubstitute 6.2.0, AwesomeAssertions 9.6.0 (tests).
 - Unit tests for `Result` and `ValidationDecorator` (15 tests).
+- `IUnitOfWork` (one save per use case in an explicit transaction) and EF interceptors:
+  `SoftDeleteInterceptor` (delete → `IsActive = 0`, new rows active), `TimestampInterceptor` (`CreatedAt`,
+  `UpdatedAt` from `IClock`), `AuditInterceptor` (`AuditLog` with operation I/U/D, values before/after as JSON,
+  one `CorrelationId` per save).
+- `SystemClock` (UTC for the database, Polish business date), `LocalCurrentUser` (stand-in until F8),
+  `AddInfrastructure()` registered in `MauiProgram` with `AUTOHANDEL_DB`.
+- Serilog file log in `%LocalAppData%\AutoHandel\logi` (daily files, 30 days, Microsoft/EF only from Warning)
+  and a startup log line with the version. Packages: Serilog.Extensions.Logging 10.0.0, Serilog.Sinks.File 7.0.0.
+- Integration tests (`Category=Integration`) on `AUTOHANDEL_TEST_DB`, recreated from `db/001`, `002`, `101`:
+  soft delete with audit, update with audit of changed columns only.
 
 ### Changed
 - Presentation uses the full name `Microsoft.Maui.Controls.Application`, because `Application` now also

@@ -27,6 +27,9 @@ under "Open", ask Krystian (in Polish).
 - **Exchange rates `decimal(12,6)`** (11.12.2026, deviation from PDF ch. 20, which says `decimal(10,4)`): NBP quotes
   JPY with 6 decimals (0.024677); 4 decimals gave ~56 zł error per car. Changed by `db/101_widen_exchange_rates.sql`
   (Purchase, VehicleCost, SalesDocument `NbpRate`). Script order on a new database: 001, 002, 101, 003.
+- **New rows are marked active in code** (11.12.2026): EF Core 10 uses `true` as the sentinel of a `bool` whose
+  database default is 1, so a new entity (C# default `false`) would be inserted with `IsActive = 0` and hidden by
+  the query filter. `SoftDeleteInterceptor` sets `IsActive = true` on every added row. Covered by integration tests.
 
 ## Open (confirm with Krystian)
 - [ ] GitHub repository name; private until the end of the semester, public afterwards (portfolio)? Recommended: private now.

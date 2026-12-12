@@ -1,4 +1,6 @@
 using AutoHandel.Application;
+using AutoHandel.Infrastructure;
+using AutoHandel.Infrastructure.Logging;
 using AutoHandel.Presentation.Dialogs;
 using AutoHandel.Presentation.Helpers;
 using AutoHandel.Presentation.Navigation;
@@ -10,7 +12,7 @@ namespace AutoHandel.Presentation;
 
 /// <summary>
 /// Composition Root: the only place that knows all concrete classes and wires them together (DI).
-/// Infrastructure registrations (DbContext, integrations) come here in step 0.6 via AddInfrastructure().
+/// This is the only file in Presentation that may reference Infrastructure (dependency rule, ADR-001).
 /// </summary>
 public static class MauiProgram
 {
@@ -20,6 +22,8 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
 
         builder.Services.AddApplication();
+        builder.Services.AddInfrastructure(Environment.GetEnvironmentVariable("AUTOHANDEL_DB"));
+        builder.Logging.AddFileLogging();
         AddServices(builder.Services);
         AddViews(builder.Services);
 
@@ -27,7 +31,10 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        return builder.Build();
+        var app = builder.Build();
+        var logger = app.Services.GetRequiredService<ILogger<App>>();
+        StartupLog.Started(logger, AppInfo.Current.VersionString);
+        return app;
     }
 
     // Singletons: one instance for the whole app (stateless services, the theme, the shell).
