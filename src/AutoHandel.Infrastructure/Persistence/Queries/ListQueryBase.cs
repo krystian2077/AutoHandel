@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using AutoHandel.Application.Common.Lists;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,20 @@ public abstract class ListQueryBase<TEntity, TItem>(AutoHandelDbContext db) : IL
     /// <summary>Where for the list's own filters (key → value from the screen). No filters by default.</summary>
     protected virtual IQueryable<TItem> ApplyFilters(IQueryable<TItem> items, IReadOnlyDictionary<string, string> filters) =>
         items;
+
+    /// <summary>
+    /// Reads an enum filter sent as the number of the value (e.g. "2"). Anything else, such as text typed into
+    /// the request or a number outside the enum, means "no filter" instead of an error or a query on it.
+    /// </summary>
+    protected static bool TryGetEnumFilter<TEnum>(IReadOnlyDictionary<string, string> filters, string key, out TEnum value)
+        where TEnum : struct, Enum
+    {
+        value = default;
+        return filters.TryGetValue(key, out var text)
+            && byte.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _)
+            && Enum.TryParse(text, out value)
+            && Enum.IsDefined(value);
+    }
 
     public async Task<PagedResult<TItem>> GetPageAsync(ListCriteria criteria, CancellationToken ct)
     {

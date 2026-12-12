@@ -5,6 +5,17 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Added
+- Lists without foreign keys (step 1.3) on the list engine: branches, customers, purchase sources, service providers,
+  cost categories, tax scenarios and company settings (9 lists with brands and countries). Customer list shows the
+  display name (company or "last name first name"), a formatted NIP and only a PESEL mask – the query reads
+  `Pesel != null`, never the encrypted bytes (ADR-018). NIP search accepts dashes.
+- Five list screen states from chapter 21 (`ListState`): loading, data, empty, no results ("Wyczyść filtry") and
+  error ("Spróbuj ponownie"); a failed load clears old rows.
+- `Domain/Common` code list enums `CountryZone`, `PurchaseSourceType`, `ServiceProviderSpecialization`,
+  `TaxScenarioKind` with Polish labels in resources (key `EnumName + MemberName`, helper `DisplayText`);
+  enum filters validated by `ListQueryBase.TryGetEnumFilter`.
+- Tests: list states, every enum value has a resource label, query tests for customers, service providers and tax
+  scenarios; shared `TestDatabaseExtensions` for list query tests.
 - List engine (step 1.2): `CollectionViewModel<TItem>` (Template Method; search with a 300 ms delay that cancels the
   previous query, filters, sorting by column, paging, loading and error state), `TableDescriptor<TItem>` (columns
   named by lambdas, filters, page size) and the shared `DataListView` with `FilterBar` and `PagerBar`.

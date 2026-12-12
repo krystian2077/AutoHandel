@@ -186,13 +186,166 @@
   <data name="ListSearchPlaceholder" xml:space="preserve">
     <value>Szukaj…</value>
   </data>
-  <data name="ZoneEfta" xml:space="preserve">
-    <value>EFTA/EOG</value>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Nazwa</value>
   </data>
-  <data name="ZoneEu" xml:space="preserve">
+  <data name="ColumnCity" xml:space="preserve">
+    <value>Miasto</value>
+  </data>
+  <data name="ColumnStreet" xml:space="preserve">
+    <value>Ulica</value>
+  </data>
+  <data name="ColumnNip" xml:space="preserve">
+    <value>NIP</value>
+  </data>
+  <data name="ColumnPhone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="ColumnEmail" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="BranchesColumnPrefix" xml:space="preserve">
+    <value>Prefiks numeracji</value>
+  </data>
+  <data name="CustomersColumnName" xml:space="preserve">
+    <value>Klient</value>
+  </data>
+  <data name="CustomersColumnKind" xml:space="preserve">
+    <value>Rodzaj</value>
+  </data>
+  <data name="CustomersColumnPesel" xml:space="preserve">
+    <value>PESEL</value>
+  </data>
+  <data name="CustomersColumnGdpr" xml:space="preserve">
+    <value>Zgoda RODO</value>
+  </data>
+  <data name="CustomerKindPerson" xml:space="preserve">
+    <value>Osoba</value>
+  </data>
+  <data name="CustomerKindCompany" xml:space="preserve">
+    <value>Firma</value>
+  </data>
+  <data name="PurchaseSourcesColumnCommission" xml:space="preserve">
+    <value>Prowizja</value>
+  </data>
+  <data name="PurchaseSourcesColumnWebsite" xml:space="preserve">
+    <value>Strona WWW</value>
+  </data>
+  <data name="ServiceProvidersColumnSpecialization" xml:space="preserve">
+    <value>Specjalizacja</value>
+  </data>
+  <data name="ServiceProvidersColumnRating" xml:space="preserve">
+    <value>Ocena</value>
+  </data>
+  <data name="CostCategoriesColumnOrder" xml:space="preserve">
+    <value>Kolejność</value>
+  </data>
+  <data name="CostCategoriesColumnIsTax" xml:space="preserve">
+    <value>Podatek</value>
+  </data>
+  <data name="CostCategoriesColumnInMargin" xml:space="preserve">
+    <value>W marży</value>
+  </data>
+  <data name="TaxScenariosColumnCode" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="TaxScenariosColumnKind" xml:space="preserve">
+    <value>Rodzaj</value>
+  </data>
+  <data name="TaxScenariosColumnDuty" xml:space="preserve">
+    <value>Cło</value>
+  </data>
+  <data name="TaxScenariosColumnExcise" xml:space="preserve">
+    <value>Akcyza</value>
+  </data>
+  <data name="TaxScenariosColumnPcc" xml:space="preserve">
+    <value>PCC</value>
+  </data>
+  <data name="TaxScenariosColumnImportVat" xml:space="preserve">
+    <value>VAT importowy</value>
+  </data>
+  <data name="TaxScenariosColumnVatRate" xml:space="preserve">
+    <value>Stawka VAT</value>
+  </data>
+  <data name="TaxScenariosColumnMargin" xml:space="preserve">
+    <value>VAT-marża</value>
+  </data>
+  <data name="CompanySettingsColumnKey" xml:space="preserve">
+    <value>Klucz</value>
+  </data>
+  <data name="CompanySettingsColumnValue" xml:space="preserve">
+    <value>Wartość</value>
+  </data>
+  <data name="CompanySettingsColumnDescription" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <data name="CommonYes" xml:space="preserve">
+    <value>Tak</value>
+  </data>
+  <data name="CommonNo" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="CountryZoneEuropeanUnion" xml:space="preserve">
     <value>UE</value>
   </data>
-  <data name="ZoneOutsideEu" xml:space="preserve">
+  <data name="CountryZoneEftaEea" xml:space="preserve">
+    <value>EFTA/EOG</value>
+  </data>
+  <data name="CountryZoneOutsideEu" xml:space="preserve">
     <value>Spoza UE</value>
+  </data>
+  <data name="PurchaseSourceTypePortal" xml:space="preserve">
+    <value>Portal ogłoszeniowy</value>
+  </data>
+  <data name="PurchaseSourceTypeAuction" xml:space="preserve">
+    <value>Aukcja</value>
+  </data>
+  <data name="PurchaseSourceTypeDealer" xml:space="preserve">
+    <value>Dealer</value>
+  </data>
+  <data name="PurchaseSourceTypePrivate" xml:space="preserve">
+    <value>Osoba prywatna</value>
+  </data>
+  <data name="ServiceProviderSpecializationMechanic" xml:space="preserve">
+    <value>Mechanik</value>
+  </data>
+  <data name="ServiceProviderSpecializationBodyShop" xml:space="preserve">
+    <value>Blacharnia i lakiernia</value>
+  </data>
+  <data name="ServiceProviderSpecializationDetailing" xml:space="preserve">
+    <value>Detailing</value>
+  </data>
+  <data name="ServiceProviderSpecializationTransport" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="ServiceProviderSpecializationCustomsAgency" xml:space="preserve">
+    <value>Agencja celna</value>
+  </data>
+  <data name="ServiceProviderSpecializationTranslator" xml:space="preserve">
+    <value>Tłumacz</value>
+  </data>
+  <data name="ServiceProviderSpecializationOther" xml:space="preserve">
+    <value>Inne</value>
+  </data>
+  <data name="TaxScenarioKindPurchase" xml:space="preserve">
+    <value>Zakup</value>
+  </data>
+  <data name="TaxScenarioKindSale" xml:space="preserve">
+    <value>Sprzedaż</value>
+  </data>
+  <data name="ListLoading" xml:space="preserve">
+    <value>Wczytywanie…</value>
+  </data>
+  <data name="ListNoResults" xml:space="preserve">
+    <value>Brak wyników dla wybranego wyszukiwania i filtrów.</value>
+  </data>
+  <data name="ListClearFilters" xml:space="preserve">
+    <value>Wyczyść filtry</value>
+  </data>
+  <data name="ListRetry" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
   </data>
 </root>

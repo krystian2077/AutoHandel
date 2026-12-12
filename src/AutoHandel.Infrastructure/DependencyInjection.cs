@@ -1,7 +1,14 @@
 using AutoHandel.Application.Abstractions;
+using AutoHandel.Application.Branches;
 using AutoHandel.Application.Brands;
 using AutoHandel.Application.Common.Lists;
+using AutoHandel.Application.CompanySettings;
+using AutoHandel.Application.CostCategories;
 using AutoHandel.Application.Countries;
+using AutoHandel.Application.Customers;
+using AutoHandel.Application.PurchaseSources;
+using AutoHandel.Application.ServiceProviders;
+using AutoHandel.Application.TaxScenarios;
 using AutoHandel.Infrastructure.Persistence;
 using AutoHandel.Infrastructure.Persistence.Interceptors;
 using AutoHandel.Infrastructure.Persistence.Queries;
@@ -32,6 +39,13 @@ public static class DependencyInjection
         // Read side: one IListQuery per list (projection + search + sort white list), scoped like the DbContext.
         services.AddScoped<IListQuery<BrandListItem>, BrandListQuery>();
         services.AddScoped<IListQuery<CountryListItem>, CountryListQuery>();
+        services.AddScoped<IListQuery<BranchListItem>, BranchListQuery>();
+        services.AddScoped<IListQuery<CustomerListItem>, CustomerListQuery>();
+        services.AddScoped<IListQuery<PurchaseSourceListItem>, PurchaseSourceListQuery>();
+        services.AddScoped<IListQuery<ServiceProviderListItem>, ServiceProviderListQuery>();
+        services.AddScoped<IListQuery<CostCategoryListItem>, CostCategoryListQuery>();
+        services.AddScoped<IListQuery<TaxScenarioListItem>, TaxScenarioListQuery>();
+        services.AddScoped<IListQuery<CompanySettingListItem>, CompanySettingListQuery>();
 
         return services;
     }

@@ -134,6 +134,62 @@ public sealed class CollectionViewModelTests
         await _errorHandler.Received(1).HandleAsync(failure);
     }
 
+    [Fact]
+    public async Task LoadCommand_RowsFound_StateIsData()
+    {
+        var viewModel = CreateViewModel();
+
+        await viewModel.LoadCommand.ExecuteAsync();
+
+        viewModel.State.Should().Be(ListState.Data);
+    }
+
+    [Fact]
+    public async Task LoadCommand_NoRowsWithoutCriteria_StateIsEmpty()
+    {
+        _source.GetPageAsync(Arg.Any<ListCriteria>(), Arg.Any<CancellationToken>()).Returns(Page(1, 0));
+        var viewModel = CreateViewModel();
+
+        await viewModel.LoadCommand.ExecuteAsync();
+
+        viewModel.State.Should().Be(ListState.Empty);
+        viewModel.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task SearchText_NoRowsFound_StateIsNoResults()
+    {
+        _source.GetPageAsync(Arg.Any<ListCriteria>(), Arg.Any<CancellationToken>()).Returns(Page(1, 0));
+        var viewModel = CreateViewModel();
+
+        viewModel.SearchText = "zzz";
+        await viewModel.LoadTask;
+
+        viewModel.State.Should().Be(ListState.NoResults);
+        viewModel.HasNoResults.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task LoadCommand_FailsAfterRowsWereShown_ClearsRowsAndShowsError()
+    {
+        var viewModel = CreateViewModel();
+        await viewModel.LoadCommand.ExecuteAsync();
+        _source.GetPageAsync(Arg.Any<ListCriteria>(), Arg.Any<CancellationToken>()).ThrowsAsync(new TimeoutException());
+
+        await viewModel.LoadCommand.ExecuteAsync();
+
+        viewModel.Items.Should().BeEmpty("old rows would look like an answer to the new query");
+        viewModel.State.Should().Be(ListState.Error);
+    }
+
+    [Fact]
+    public void NewViewModel_BeforeFirstLoad_StateIsLoading()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.IsFirstLoad.Should().BeTrue();
+    }
+
     private TestListViewModel CreateViewModel() => new(_source, _errorHandler);
 
     private static PagedResult<string> Page(int page, int totalCount, params string[] items) =>

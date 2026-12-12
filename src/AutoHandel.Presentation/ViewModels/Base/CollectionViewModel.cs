@@ -26,7 +26,7 @@ public abstract class CollectionViewModel : ViewModelBase
     private int _totalCount;
     private int _totalPages;
     private bool _isLoading;
-    private bool _hasError;
+    private ListState _state = ListState.Loading;
 
     protected CollectionViewModel(TableDescriptor table, IErrorHandler errorHandler)
         : base(errorHandler)
@@ -97,15 +97,41 @@ public abstract class CollectionViewModel : ViewModelBase
         private set => SetProperty(ref _isLoading, value);
     }
 
-    public bool HasError
+    /// <summary>Which of the five screen states the list is in; the view shows the matching message.</summary>
+    public ListState State
     {
-        get => _hasError;
-        private set => SetProperty(ref _hasError, value);
+        get => _state;
+        private set
+        {
+            if (SetProperty(ref _state, value))
+            {
+                OnPropertyChanged(nameof(IsFirstLoad));
+                OnPropertyChanged(nameof(IsEmpty));
+                OnPropertyChanged(nameof(HasNoResults));
+                OnPropertyChanged(nameof(HasError));
+            }
+        }
     }
+
+    // One bool per message, because a XAML binding can show or hide a control only by a bool.
+    public bool IsFirstLoad => State == ListState.Loading;
+
+    public bool IsEmpty => State == ListState.Empty;
+
+    public bool HasNoResults => State == ListState.NoResults;
+
+    public bool HasError => State == ListState.Error;
+
+    /// <summary>True when a search text or a filter narrows the list (an empty result is then "no results").</summary>
+    public bool IsFiltered =>
+        !string.IsNullOrWhiteSpace(_searchText) || Filters.Any(f => f.SelectedOption.Value is not null);
 
     /// <summary>Loads one page and shows it; returns the total count and the number of pages.</summary>
     private protected abstract Task<(int TotalCount, int TotalPages)> LoadAndShowAsync(
         ListCriteria criteria, CancellationToken ct);
+
+    /// <summary>Removes the rows on the screen (after a failed load).</summary>
+    private protected abstract void ClearRows();
 
     /// <summary>
     /// Starts a new load and cancels the one still running, so an older, slower answer can never overwrite
@@ -135,10 +161,10 @@ public abstract class CollectionViewModel : ViewModelBase
             }
 
             IsLoading = true;
-            HasError = false;
             var (totalCount, totalPages) = await LoadAndShowAsync(CreateCriteria(), ct);
             TotalCount = totalCount;
             TotalPages = totalPages;
+            State = totalCount > 0 ? ListState.Data : IsFiltered ? ListState.NoResults : ListState.Empty;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -146,7 +172,9 @@ public abstract class CollectionViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            HasError = true;
+            // Old rows would look like a valid answer to the new criteria, so the screen shows only the error.
+            ClearRows();
+            State = ListState.Error;
             await ErrorHandler.HandleAsync(ex);
         }
         finally

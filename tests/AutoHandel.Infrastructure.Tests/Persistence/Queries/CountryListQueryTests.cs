@@ -1,9 +1,7 @@
 using AutoHandel.Application.Common.Lists;
 using AutoHandel.Application.Countries;
-using AutoHandel.Infrastructure.Persistence;
 using AutoHandel.Infrastructure.Persistence.Queries;
 using AwesomeAssertions;
-using Microsoft.EntityFrameworkCore;
 
 namespace AutoHandel.Infrastructure.Tests.Persistence.Queries;
 
@@ -48,9 +46,6 @@ public sealed class CountryListQueryTests(TestDatabase database)
 
     private static Dictionary<string, string> ZoneFilter(string value) => new() { [CountryListFilters.Zone] = value };
 
-    private Task<PagedResult<CountryListItem>> GetPageAsync(ListCriteria criteria)
-    {
-        var options = new DbContextOptionsBuilder<AutoHandelDbContext>().UseSqlServer(database.ConnectionString).Options;
-        return new CountryListQuery(new AutoHandelDbContext(options)).GetPageAsync(criteria, CancellationToken.None);
-    }
+    private Task<PagedResult<CountryListItem>> GetPageAsync(ListCriteria criteria) =>
+        new CountryListQuery(database.CreateContext()).GetPageAsync(criteria, CancellationToken.None);
 }
