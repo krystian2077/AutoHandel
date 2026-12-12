@@ -1,0 +1,191 @@
+<div class="partpage"><div class="pline"></div><div class="pnum">Część II</div><h1 class="part">Architektura</h1><div class="pdesc">Zasady Clean Architecture, SOLID i Clean Code w praktyce: warstwy, projekty, reguła zależności, wzorce i decyzje architektoniczne z uzasadnieniem.</div></div>
+
+<h1 class="chapter"><span class="num">Rozdział 11</span>Fundamenty: Clean Architecture, SOLID, Clean Code</h1>
+<p class="lead">Architektura AutoHandel opiera się na pracach Roberta C. Martina: Clean Architecture, zasadach SOLID i Clean Code. Cel jest jeden: reguły biznesowe (podatki, koszty, zysk, cykl życia auta) mają być niezależne od bazy danych, interfejsu i bibliotek, więc da się je testować w milisekundach i zmieniać bez strachu.</p>
+
+<h2>Reguła zależności</h2>
+<p>Najważniejsza zasada Clean Architecture brzmi: <b>zależności w kodzie źródłowym wskazują wyłącznie do środka</b>, w stronę reguł biznesowych. Nic w wewnętrznym kręgu nie wie o istnieniu zewnętrznego: domena nie zna Entity Framework, MAUI ani API NBP. Gdy przepływ sterowania musi wyjść na zewnątrz (np. przypadek użycia potrzebuje kursu waluty), wewnętrzna warstwa definiuje interfejs, a zewnętrzna go implementuje. To odwrócenie zależności (DIP) na poziomie architektury.</p>
+
+<figure>
+<svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="13">
+  <defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1E3A8A"/></marker></defs>
+  <circle cx="250" cy="200" r="185" fill="#EEF2F8" stroke="#94A3B8"/>
+  <circle cx="250" cy="200" r="128" fill="#DCE7FB" stroke="#7C9BE0"/>
+  <circle cx="250" cy="200" r="70" fill="#2563EB"/>
+  <text x="250" y="196" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Domena</text>
+  <text x="250" y="214" text-anchor="middle" fill="#DBE6FD" font-size="11">encje, reguły, podatki</text>
+  <text x="250" y="96" text-anchor="middle" fill="#1E3A8A" font-weight="700">Aplikacja</text>
+  <text x="250" y="112" text-anchor="middle" fill="#334155" font-size="11">przypadki użycia, porty</text>
+  <text x="250" y="38" text-anchor="middle" fill="#0F172A" font-weight="700">Infrastruktura i Prezentacja</text>
+  <text x="250" y="54" text-anchor="middle" fill="#475569" font-size="11">EF Core, SQL Server, API, PDF · MAUI, XAML, ViewModels</text>
+  <g stroke="#1E3A8A" stroke-width="1.6" fill="none">
+    <path d="M250 372 V 278" marker-end="url(#ai)"/>
+    <path d="M86 280 L 186 238" marker-end="url(#ai)"/>
+    <path d="M414 280 L 314 238" marker-end="url(#ai)"/>
+  </g>
+  <g font-size="12.5" fill="#0F172A">
+    <text x="490" y="70" font-weight="700">Co jest w środku, jest stabilne</text>
+    <text x="490" y="90" fill="#475569">Domena zmienia się, gdy zmieniają się</text>
+    <text x="490" y="106" fill="#475569">przepisy lub sposób prowadzenia firmy.</text>
+    <text x="490" y="150" font-weight="700">Co jest na zewnątrz, jest szczegółem</text>
+    <text x="490" y="170" fill="#475569">Baza, interfejs i biblioteki można</text>
+    <text x="490" y="186" fill="#475569">wymienić bez zmiany reguł biznesowych.</text>
+    <text x="490" y="230" font-weight="700">Strzałki: kierunek zależności</text>
+    <text x="490" y="250" fill="#475569">Zewnętrzne warstwy znają wewnętrzne,</text>
+    <text x="490" y="266" fill="#475569">nigdy odwrotnie. Granice przekracza</text>
+    <text x="490" y="282" fill="#475569">się przez interfejsy (porty).</text>
+    <text x="490" y="326" font-weight="700">Kompozycja w jednym miejscu</text>
+    <text x="490" y="346" fill="#475569">MauiProgram łączy implementacje</text>
+    <text x="490" y="362" fill="#475569">z interfejsami (Composition Root).</text>
+  </g>
+</svg>
+<figcaption>Rys. 3. Reguła zależności w AutoHandel: wszystkie zależności wskazują w stronę domeny.</figcaption>
+</figure>
+
+<h2>Zasady SOLID w AutoHandel</h2>
+<p>Każda zasada ma w systemie konkretne, wskazywalne zastosowanie. Tabela służy też jako ściąga na pytania kontrolne.</p>
+<table>
+  <thead><tr><th style="width:22%">Zasada</th><th style="width:33%">Znaczenie</th><th>Zastosowanie w AutoHandel</th></tr></thead>
+  <tbody>
+    <tr><td>S – pojedyncza odpowiedzialność (SRP)</td><td>moduł ma jeden powód do zmiany, czyli odpowiada przed jednym aktorem</td><td><code>KalkulatorImportu</code> liczy tylko koszty importu, <code>GeneratorFa3Xml</code> tylko XML, ViewModel trzyma tylko stan ekranu. Zmiana stawki akcyzy nie dotyka kodu faktury.</td></tr>
+    <tr><td>O – otwarte-zamknięte (OCP)</td><td>rozszerzamy zachowanie bez modyfikowania istniejącego kodu</td><td>Nowy scenariusz zakupu to nowa klasa implementująca <code>IScenariuszZakupu</code>, zarejestrowana w DI. <code>SilnikPodatkowy</code> wybiera strategię po kodzie i nie zmienia się.</td></tr>
+    <tr><td>L – podstawienie Liskov (LSP)</td><td>podtyp można użyć wszędzie tam, gdzie typ bazowy, bez zmiany poprawności</td><td>Każdy scenariusz honoruje kontrakt: zwraca nieujemne podatki i nie rzuca wyjątków dla poprawnych danych. Klasy pochodne <code>KolekcjaViewModel&lt;T&gt;</code> nie zmieniają znaczenia <code>OdswiezAsync</code>.</td></tr>
+    <tr><td>I – segregacja interfejsów (ISP)</td><td>klient nie zależy od metod, których nie używa</td><td>Małe porty: <code>IKursyWalut</code>, <code>IRejestrFirm</code>, <code>IBialaLista</code> zamiast jednego <code>IIntegracje</code>. Odczyt (<code>IZapytaniaPojazdow</code>) oddzielony od zapisu (<code>IPojazdRepozytorium</code>).</td></tr>
+    <tr><td>D – odwrócenie zależności (DIP)</td><td>moduły wysokiego poziomu zależą od abstrakcji, nie od szczegółów</td><td>Warstwa aplikacji definiuje <code>IKursyWalut</code>, infrastruktura implementuje <code>NbpKursyWalut</code>. W testach podstawiamy atrapę z NSubstitute.</td></tr>
+  </tbody>
+</table>
+
+<h2>Zasady komponentów</h2>
+<p>Martin opisuje też zasady łączenia klas w komponenty (u nas: projekty .NET). AutoHandel stosuje je wprost:</p>
+<table>
+  <thead><tr><th style="width:30%">Zasada</th><th>Jak jest spełniona</th></tr></thead>
+  <tbody>
+    <tr><td>Brak cykli zależności (ADP)</td><td>Referencje projektów tworzą graf acykliczny; kompilator nie pozwala na cykl, a testy architektury pilnują zakazanych zależności.</td></tr>
+    <tr><td>Stabilne zależności (SDP)</td><td>Zależności wskazują w stronę stabilności: Prezentacja i Infrastruktura zależą od Aplikacji, ta od Domeny, a Domena od niczego.</td></tr>
+    <tr><td>Stabilne abstrakcje (SAP)</td><td>Najbardziej stabilna Aplikacja jest pełna interfejsów (porty), a konkretne klasy leżą w niestabilnej Infrastrukturze.</td></tr>
+    <tr><td>Wspólne domknięcie (CCP) i wspólne użycie (CRP)</td><td>Kod zmieniający się razem leży razem: przypadki użycia są pogrupowane według funkcji (Zakupy, Sprzedaż, Koszty), a nie według typu klasy.</td></tr>
+    <tr><td>Krzycząca architektura</td><td>Struktura folderów „krzyczy” o domenie: <code>Zakupy</code>, <code>Sprzedaz</code>, <code>Podatki</code>, a nie <code>Controllers</code> i <code>Helpers</code>.</td></tr>
+    <tr><td>Skromny obiekt (Humble Object)</td><td>Widoki XAML są „skromne”: tylko wiązania danych, zero logiki. Cała logika ekranu jest w ViewModelu, który testuje się bez interfejsu.</td></tr>
+  </tbody>
+</table>
+
+<h2>Zasady Clean Code</h2>
+<p>Zasady pisania kodu obowiązują w każdym pliku i są częścią przeglądu kodu (rozdział 23).</p>
+<div class="grid2">
+  <div class="card"><h4>Nazwy</h4><ul>
+    <li>Nazwa mówi, po co coś istnieje: <code>DniNaStanie</code>, nie <code>d</code> ani <code>temp</code>.</li>
+    <li>Domena po polsku, spójnie z językiem handlarza (język wszechobecny): Pojazd, Zakup, Akcyza.</li>
+    <li>Klasy to rzeczowniki, metody to czasowniki: <code>ZmienStatus</code>, <code>PoliczAkcyze</code>.</li>
+    <li>Bez magicznych liczb: <code>StawkiAkcyzy.Do2000cm3</code> zamiast <code>0.031m</code>.</li></ul></div>
+  <div class="card"><h4>Funkcje</h4><ul>
+    <li>Małe, robią jedną rzecz, na jednym poziomie abstrakcji.</li>
+    <li>Najwyżej trzy argumenty; więcej to obiekt (polecenie, rekord).</li>
+    <li>Rozdział poleceń i zapytań (CQS): metoda albo zmienia stan, albo zwraca dane.</li>
+    <li>Klauzule strażnicze zamiast zagnieżdżonych if.</li></ul></div>
+  <div class="card"><h4>Obiekty i dane</h4><ul>
+    <li>„Mów, nie pytaj”: <code>pojazd.ZmienStatus(...)</code> zamiast ustawiania pola z zewnątrz.</li>
+    <li>Obiekty wartości zamiast typów prostych: <code>Pieniadz</code>, <code>Vin</code>, <code>Nip</code>.</li>
+    <li>Niezmienność tam, gdzie się da: rekordy dla wyników obliczeń.</li>
+    <li>Prawo Demeter: bez łańcuchów <code>a.B.C.D</code> w logice.</li></ul></div>
+  <div class="card"><h4>Błędy, testy, porządek</h4><ul>
+    <li>Błąd biznesowy to <code>Wynik</code> z opisem, wyjątek tylko dla sytuacji nieoczekiwanych.</li>
+    <li>Testy pierwszej klasy: szybkie, niezależne, powtarzalne, samosprawdzające.</li>
+    <li>Komentarz tłumaczy „dlaczego”, nie „co”.</li>
+    <li>Zasada skauta: zostaw kod czystszy, niż go zastałeś. DRY, KISS, YAGNI.</li></ul></div>
+</div>
+
+<h1 class="chapter"><span class="num">Rozdział 12</span>Widok logiczny: warstwy i projekty</h1>
+<p class="lead">Rozwiązanie ma cztery projekty produkcyjne odpowiadające kręgom Clean Architecture oraz cztery projekty testowe. Każdy projekt ma jedną odpowiedzialność, a referencje między nimi wymuszają regułę zależności już na etapie kompilacji.</p>
+
+<figure>
+<svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="13">
+  <defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+  <g stroke="#475569" stroke-width="1.3" fill="none">
+    <path d="M190 116 V 168 H 300" marker-end="url(#ap)"/>
+    <path d="M570 116 V 168 H 460" marker-end="url(#ap)"/>
+    <path d="M380 210 V 262" marker-end="url(#ap)"/>
+    <path d="M340 66 H 418" stroke-dasharray="4 3" stroke="#94A3B8" marker-end="url(#ap)"/>
+  </g>
+  <rect x="40" y="30" width="300" height="86" rx="10" fill="#fff" stroke="#C7D0DD"/>
+  <text x="190" y="56" text-anchor="middle" font-weight="700" fill="#0F172A">AutoHandel.Presentation</text>
+  <text x="190" y="75" text-anchor="middle" font-size="11.5" fill="#5F6673">.NET MAUI: Views, ViewModels, Controls,</text>
+  <text x="190" y="91" text-anchor="middle" font-size="11.5" fill="#5F6673">Helpers, Styles, Nawigacja, MauiProgram</text>
+  <rect x="420" y="30" width="300" height="86" rx="10" fill="#fff" stroke="#C7D0DD"/>
+  <text x="570" y="56" text-anchor="middle" font-weight="700" fill="#0F172A">AutoHandel.Infrastructure</text>
+  <text x="570" y="75" text-anchor="middle" font-size="11.5" fill="#5F6673">EF Core, DbContext, repozytoria, zapytania,</text>
+  <text x="570" y="91" text-anchor="middle" font-size="11.5" fill="#5F6673">NBP, GUS, VIES, KSeF, PDF, Excel, e-mail</text>
+    <rect x="230" y="150" width="300" height="60" rx="10" fill="#DCE7FB" stroke="#7C9BE0"/>
+  <text x="380" y="176" text-anchor="middle" font-weight="700" fill="#1E3A8A">AutoHandel.Application</text>
+  <text x="380" y="195" text-anchor="middle" font-size="11.5" fill="#334155">przypadki użycia, porty, ForView, walidacja</text>
+  <rect x="230" y="262" width="300" height="60" rx="10" fill="#2563EB"/>
+  <text x="380" y="288" text-anchor="middle" font-weight="700" fill="#fff">AutoHandel.Domain</text>
+  <text x="380" y="307" text-anchor="middle" font-size="11.5" fill="#DBE6FD">encje, obiekty wartości, podatki, reguły</text>
+  <text x="380" y="88" text-anchor="middle" font-size="10" fill="#64748B">tylko w</text><text x="380" y="101" text-anchor="middle" font-size="10" fill="#64748B">MauiProgram</text>
+  <rect x="40" y="350" width="680" height="52" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+  <text x="380" y="372" text-anchor="middle" font-weight="700" fill="#0F172A">Testy</text>
+  <text x="380" y="390" text-anchor="middle" font-size="11.5" fill="#5F6673">Domain.Tests · Application.Tests · Infrastructure.Tests (LocalDB) · Architecture.Tests (ArchUnitNET)</text>
+</svg>
+<figcaption>Rys. 4. Projekty rozwiązania i referencje. Prezentacja zna Infrastrukturę wyłącznie w MauiProgram, gdzie rejestruje implementacje w kontenerze DI.</figcaption>
+</figure>
+
+<h2>Odpowiedzialność projektów</h2>
+<table>
+  <thead><tr><th style="width:23%">Projekt</th><th style="width:37%">Zawiera</th><th style="width:20%">Zależy od</th><th>Nie może zależeć od</th></tr></thead>
+  <tbody>
+    <tr><td>AutoHandel.Domain</td><td>encje (scaffold + zachowania), obiekty wartości, enumy, silnik podatkowy, kalkulatory, maszyna stanów, wyjątki domenowe</td><td>niczego (czysty C#)</td><td>EF Core, MAUI, HTTP, jakichkolwiek bibliotek</td></tr>
+    <tr><td>AutoHandel.Application</td><td>przypadki użycia (polecenia i zapytania), porty (interfejsy), modele ForView, walidatory, dekoratory, uprawnienia</td><td>Domain, FluentValidation, abstrakcje DI i logowania</td><td>Infrastructure, EF Core, MAUI</td></tr>
+    <tr><td>AutoHandel.Infrastructure</td><td>DbContext, konfiguracja EF, interceptory, repozytoria, zapytania LINQ, integracje, PDF, Excel, e-mail, pliki, haszowanie</td><td>Application, Domain, biblioteki zewnętrzne</td><td>Presentation</td></tr>
+    <tr><td>AutoHandel.Presentation</td><td>widoki XAML, ViewModels, kontrolki, Helpers, style, nawigacja, dialogi, MauiProgram</td><td>Application (i Infrastructure tylko w MauiProgram)</td><td>DbContext w ViewModelach</td></tr>
+  </tbody>
+</table>
+
+<h2>Struktura repozytorium</h2>
+<pre>AutoHandel/
+├─ db/                                    <span class="c">skrypty SQL numerowane, jedyne źródło zmian bazy</span>
+│  ├─ 001_schemat.sql   002_slowniki.sql   003_demo.sql
+│  └─ scaffold.ps1                        <span class="c">jedno polecenie scaffold</span>
+├─ src/
+│  ├─ AutoHandel.Domain/
+│  │  ├─ Encje/            <span class="c">Pojazd.cs (scaffold), Pojazd.Zachowanie.cs (ręcznie, partial)</span>
+│  │  ├─ WartosciObiekty/  <span class="c">Pieniadz, Vin, Nip, Pesel, NumerVatUe, KursWaluty</span>
+│  │  ├─ Podatki/          <span class="c">SilnikPodatkowy, Scenariusze/Z1..Z9, S1..S5, StawkiAkcyzy</span>
+│  │  ├─ Kalkulacje/       <span class="c">KalkulatorImportu, KalkulatorZysku, OcenaOkazji</span>
+│  │  ├─ Reguly/           <span class="c">MaszynaStanowPojazdu, RegulyAlertow</span>
+│  │  └─ Wspolne/          <span class="c">Wynik, Blad, WyjatekDomenowy, enumy</span>
+│  ├─ AutoHandel.Application/
+│  │  ├─ Abstrakcje/       <span class="c">porty: IKursyWalut, IJednostkaPracy, IZegar, INumerator…</span>
+│  │  ├─ Wspolne/          <span class="c">IObslugaPolecenia, dekoratory, KryteriaListy, StronaWynikow</span>
+│  │  ├─ Pojazdy/  Zakupy/  Koszty/  Sprzedaz/  Okazje/  Kokpit/  Analizy/  …
+│  │  └─ DependencyInjection.cs
+│  ├─ AutoHandel.Infrastructure/
+│  │  ├─ Persistence/      <span class="c">AutoHandelDbContext, Interceptory/, Repozytoria/, Zapytania/</span>
+│  │  ├─ Integracje/       <span class="c">Nbp/, Gus/, BialaLista/, Vies/, Nhtsa/, Ksef/</span>
+│  │  ├─ Dokumenty/        <span class="c">QuestPDF: Oferta, Faktura, Umowa; ClosedXML: eksporty</span>
+│  │  ├─ Email/  Pliki/  Bezpieczenstwo/  Czas/
+│  │  └─ DependencyInjection.cs
+│  └─ AutoHandel.Presentation/
+│     ├─ Views/  Views/Modals/  ViewModels/  ViewModels/Abstract/
+│     ├─ Controls/  Helpers/  Nawigacja/  Dialogi/
+│     ├─ Resources/Styles/  Resources/Fonts/  Resources/Strings/
+│     └─ MauiProgram.cs  AppShell.xaml
+├─ tests/   <span class="c">Domain.Tests, Application.Tests, Infrastructure.Tests, Architecture.Tests</span>
+├─ docs/    <span class="c">adr/, diagramy, zrzuty ekranu</span>
+├─ .github/workflows/build.yml
+├─ Directory.Packages.props  Directory.Build.props  .editorconfig
+└─ README.md  CHANGELOG.md</pre>
+
+<h2>Odwzorowanie na wzorce z wykładu</h2>
+<p>Architektura nie odrzuca wzorców z zajęć, tylko porządkuje je w warstwy. Na pytanie prowadzącego „gdzie jest X z wykładu” odpowiedź jest zawsze jednoznaczna:</p>
+<table>
+  <thead><tr><th style="width:32%">Element z wykładu (Firma1)</th><th>Miejsce w AutoHandel</th></tr></thead>
+  <tbody>
+    <tr><td>Folder <code>Models</code> ze scaffoldu</td><td><code>Domain/Encje</code> (klasy encji z scaffoldu, wzbogacone o zachowania w plikach partial)</td></tr>
+    <tr><td>Folder <code>Data</code> z DbContext</td><td><code>Infrastructure/Persistence/AutoHandelDbContext</code></td></tr>
+    <tr><td><code>KolekcjaViewModel&lt;T&gt;</code></td><td><code>Presentation/ViewModels/Abstract/KolekcjaViewModel&lt;T&gt;</code>, rozszerzony o wyszukiwanie, sortowanie i stronicowanie</td></tr>
+    <tr><td><code>ObiektViewModel</code></td><td><code>Presentation/ViewModels/Abstract/ObiektViewModel&lt;T&gt;</code> z walidacją</td></tr>
+    <tr><td>Klasy <code>XxxForView</code> i LINQ z nawigacją</td><td>modele <code>PojazdForView</code> w Application, zapytania LINQ z nawigacją w <code>Infrastructure/Persistence/Zapytania</code></td></tr>
+    <tr><td>DI w MauiProgram (AddDbContext, AddTransient)</td><td>MauiProgram jako Composition Root: <code>AddDomain()</code>, <code>AddApplication()</code>, <code>AddInfrastructure()</code>, rejestracja ViewModeli i widoków</td></tr>
+    <tr><td>Shell z FlyoutItem</td><td>AppShell z grupami menu i trasami z parametrami</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">Różnica względem wykładu</span><p>Na wykładzie ViewModel używa DbContext bezpośrednio. W AutoHandel ViewModel woła przypadek użycia lub zapytanie z warstwy aplikacji, a LINQ do bazy jest w infrastrukturze. Dzięki temu ViewModel i logika dają się testować bez bazy, a zmiana bazy nie dotyka ekranów.</p></div>

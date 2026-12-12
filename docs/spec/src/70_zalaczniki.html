@@ -1,0 +1,69 @@
+<h1 class="chapter"><span class="num">Załącznik A</span>Słownik pojęć</h1>
+<table>
+  <thead><tr><th style="width:22%">Pojęcie</th><th>Znaczenie</th></tr></thead>
+  <tbody>
+    <tr><td>ADR</td><td>Architecture Decision Record: krótki zapis decyzji architektonicznej z kontekstem i konsekwencjami</td></tr>
+    <tr><td>AKC-U</td><td>deklaracja uproszczona o akcyzie od samochodu osobowego, składana po nabyciu auta z UE (termin 14 dni)</td></tr>
+    <tr><td>AML</td><td>przeciwdziałanie praniu pieniędzy; obowiązki przy transakcjach gotówkowych od 10 000 EUR</td></tr>
+    <tr><td>Biała lista</td><td>wykaz podatników VAT prowadzony przez KAS; sprawdzenie NIP i rachunku przed przelewem powyżej 15 000 zł</td></tr>
+    <tr><td>CIF</td><td>wartość towaru z kosztem ubezpieczenia i frachtu do granicy UE; podstawa naliczenia cła przy imporcie spoza UE</td></tr>
+    <tr><td>Clean Architecture</td><td>architektura warstwowa R.C. Martina, w której zależności wskazują do środka, w stronę reguł biznesowych</td></tr>
+    <tr><td>Composition Root</td><td>jedno miejsce, w którym składane są obiekty i rejestrowane zależności (<code>MauiProgram</code>)</td></tr>
+    <tr><td>CQRS</td><td>rozdzielenie poleceń (zmieniają stan) i zapytań (tylko czytają); tu w lekkiej odmianie bez osobnych baz</td></tr>
+    <tr><td>Database-first</td><td>podejście, w którym najpierw powstaje baza, a klasy encji generuje się z niej scaffoldem</td></tr>
+    <tr><td>DIP</td><td>zasada odwrócenia zależności: moduły wysokiego poziomu zależą od abstrakcji, nie od szczegółów</td></tr>
+    <tr><td>DMS</td><td>Dealer Management System: system zarządzania salonem lub komisem samochodowym</td></tr>
+    <tr><td>EUR.1</td><td>świadectwo przewozowe potwierdzające preferencyjne pochodzenie towaru; może obniżyć cło (np. auta z Japonii, UK)</td></tr>
+    <tr><td>FA(3)</td><td>aktualna struktura logiczna e-faktury w KSeF (schemat XML)</td></tr>
+    <tr><td>ForView</td><td>klasa do wyświetlania na liście, spłaszczająca dane z kilku tabel (np. <code>PojazdForView</code> z nazwą marki)</td></tr>
+    <tr><td>Komis</td><td>sprzedaż auta w imieniu właściciela; firma zarabia prowizję, a auto nie jest jej własnością</td></tr>
+    <tr><td>KSeF</td><td>Krajowy System e-Faktur Ministerstwa Finansów; wersja 2.0 obowiązkowa dla firm od 2026 r.</td></tr>
+    <tr><td>MVVM</td><td>Model-View-ViewModel: wzorzec oddzielający widok od logiki prezentacji przez wiązanie danych</td></tr>
+    <tr><td>NBP</td><td>Narodowy Bank Polski; tabela A średnich kursów walut z dnia roboczego poprzedzającego dzień transakcji</td></tr>
+    <tr><td>PCC-3</td><td>deklaracja podatku od czynności cywilnoprawnych (2 %) przy zakupie auta od osoby prywatnej w Polsce</td></tr>
+    <tr><td>Port i adapter</td><td>interfejs zdefiniowany w warstwie wewnętrznej (port) i jego implementacja w zewnętrznej (adapter)</td></tr>
+    <tr><td>SAD</td><td>jednolity dokument administracyjny; zgłoszenie celne przy imporcie spoza UE</td></tr>
+    <tr><td>SOLID</td><td>pięć zasad projektowania klas: SRP, OCP, LSP, ISP, DIP</td></tr>
+    <tr><td>VAT-marża</td><td>procedura dla towarów używanych: VAT 23 % liczony tylko od marży (cena sprzedaży minus cena zakupu), faktura bez wykazanego VAT</td></tr>
+    <tr><td>VIES</td><td>unijny system weryfikacji numerów VAT-UE kontrahentów</td></tr>
+    <tr><td>VIN</td><td>17-znakowy numer identyfikacyjny pojazdu; zawiera producenta, model, rok i numer seryjny</td></tr>
+    <tr><td>WDT</td><td>wewnątrzwspólnotowa dostawa towarów: sprzedaż firmie z innego kraju UE ze stawką 0 % przy spełnieniu warunków</td></tr>
+    <tr><td>WNT</td><td>wewnątrzwspólnotowe nabycie towarów: zakup od firmy z UE, rozliczany przez nabywcę w Polsce</td></tr>
+    <tr><td>Wynik (Result)</td><td>obiekt zwracający sukces z wartością albo błąd biznesowy, zamiast rzucania wyjątku</td></tr>
+  </tbody>
+</table>
+
+<h1 class="chapter"><span class="num">Załącznik B</span>Źródła</h1>
+<h2>Architektura i inżynieria oprogramowania</h2>
+<ul>
+  <li>Robert C. Martin, <i>Clean Architecture: A Craftsman's Guide to Software Structure and Design</i>, Prentice Hall 2017.</li>
+  <li>Robert C. Martin, <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Prentice Hall 2008.</li>
+  <li>Robert C. Martin, <i>Agile Software Development: Principles, Patterns, and Practices</i> (zasady SOLID i zasady komponentów).</li>
+  <li>Eric Evans, <i>Domain-Driven Design</i>, Addison-Wesley 2003 (obiekty wartości, warstwa antykorupcyjna).</li>
+  <li>Martin Fowler, <i>Refactoring</i>, wyd. 2, 2018 (zapachy kodu); <i>Patterns of Enterprise Application Architecture</i>, 2002 (Repository, Unit of Work).</li>
+  <li>E. Gamma, R. Helm, R. Johnson, J. Vlissides, <i>Design Patterns</i>, 1994 (Strategy, Decorator, Command, Template Method, Observer).</li>
+  <li>Michael Nygard, „Documenting Architecture Decisions” (format ADR).</li>
+  <li>Jimmy Bogard, ogłoszenie zmian licencji AutoMapper i MediatR (2025).</li>
+</ul>
+<h2>Platforma i biblioteki</h2>
+<ul>
+  <li>Microsoft: .NET Support Policy (daty wsparcia .NET 10 LTS i .NET 11), dokumentacja .NET MAUI i EF Core (scaffolding, interceptory, filtry zapytań).</li>
+  <li>Syncfusion Community License: warunki darmowej licencji.</li>
+  <li>QuestPDF Community License: warunki darmowej licencji.</li>
+  <li>DevExpress: dokumentacja .NET MAUI (obsługiwane platformy).</li>
+  <li>TngTech ArchUnitNET (GitHub), CommunityToolkit.Maui i CommunityToolkit.Mvvm (GitHub), AwesomeAssertions.</li>
+  <li>CIRFMF / Ministerstwo Finansów: biblioteka KSeF.Client na GitHub.</li>
+</ul>
+<h2>Integracje i przepisy</h2>
+<ul>
+  <li>NBP Web API: kursy walut (tabela A), instrukcja.</li>
+  <li>GUS: API REGON (BIR), dane firm po NIP, klucz na wniosek.</li>
+  <li>KAS: API Wykazu podatników VAT (biała lista), limity zapytań, nowy adres <code>wykazpodatnikowvat.mf.gov.pl/api</code>.</li>
+  <li>Komisja Europejska: VIES, sprawdzanie numerów VAT-UE.</li>
+  <li>NHTSA vPIC API: dekodowanie numerów VIN.</li>
+  <li>Ministerstwo Finansów: KSeF 2.0, etapy wdrożenia, strona dla integratorów, struktura FA(3), środowiska test i demo.</li>
+  <li>Akcyza od samochodów osobowych 2026, import auta z Japonii i spoza UE, faktura VAT-marża na samochód: poradniki branżowe (freenance.io, LINK4, Norman, infor.pl, Samar, vehis).</li>
+  <li>Portale: mobile.de API, AutoScout24 API, Otomoto API (dostęp dla dealerów i partnerów).</li>
+  <li>Cox Automotive i Rework: funkcje profesjonalnych systemów dealerskich (DMS).</li>
+</ul>
+<div class="note"><span class="t">Uwaga</span><p>Stawki podatków, limity i przepisy opisane w dokumencie odpowiadają stanowi na 10 grudnia 2026 r. i przed wdrożeniem trzeba je sprawdzić w aktualnych przepisach. Dokument nie jest poradą podatkową.</p></div>

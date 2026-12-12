@@ -1,0 +1,208 @@
+<div class="partpage"><div class="pline"></div><div class="pnum">Część I</div><h1 class="part">Produkt</h1><div class="pdesc">Dla kogo jest AutoHandel, jaki problem rozwiązuje, co robi i według jakich reguł biznesowych i podatkowych działa.</div></div>
+
+<h1 class="chapter"><span class="num">Rozdział 1</span>Wprowadzenie</h1>
+<p class="lead">AutoHandel to desktopowy system ERP dla handlarza samochodów i komisu, który dla każdego auta liczy prawdziwy zysk co do złotówki, niezależnie od tego, skąd auto pochodzi i jak zostało kupione. Ten dokument opisuje cały system: od wizji produktu, przez reguły podatkowe i architekturę, po plan budowy.</p>
+
+<h2>Cel dokumentu</h2>
+<p>Dokumentacja jest jednym źródłem wiedzy o projekcie. Służy trzem celom:</p>
+<ul>
+  <li><b>Budowa.</b> Każdy moduł ma tu opisane reguły, miejsce w architekturze, tabele i kryteria ukończenia, więc implementacja nie wymaga zgadywania.</li>
+  <li><b>Zaliczenie i egzamin.</b> Rozdział 28 łączy każdy punkt wymagań projektu (60 pkt) i każdą treść sylabusa z konkretnym miejscem w kodzie.</li>
+  <li><b>Portfolio.</b> Dokument pokazuje sposób myślenia inżynierskiego: decyzje z uzasadnieniem, kompromisy, jakość i testy.</li>
+</ul>
+
+<h2>Zakres systemu</h2>
+<p>System obejmuje całą firmę handlującą autami: analizę okazji przed zakupem, zakup w każdym scenariuszu podatkowym (nowe i używane, VAT 23% i VAT-marża, od osoby prywatnej, z UE, spoza UE, komis), import z kalkulacją cła, akcyzy i VAT, przygotowanie auta w warsztacie, koszty, magazyn i plac, sprzedaż z dokumentami i plikiem XML dla KSeF, CRM, finanse, analitykę oraz administrację (użytkownicy, role, oddziały, RODO, kopie zapasowe).</p>
+<p>Poza zakresem wersji 1.0 są: leasing i kredyt dla klienta (firma ich nie oferuje), produkcyjna wysyłka do KSeF, integracje z portalami ogłoszeniowymi wymagające kont partnerskich (mobile.de, Otomoto, AutoScout24) oraz aplikacja mobilna. Opisuje je rozdział 29 jako wersję 2.0.</p>
+
+<h2>Odbiorcy</h2>
+<table>
+  <thead><tr><th style="width:26%">Odbiorca</th><th>Czego szuka w dokumencie</th></tr></thead>
+  <tbody>
+    <tr><td>Autor (programista)</td><td>Reguł, architektury, konwencji i kolejności budowy</td></tr>
+    <tr><td>Prowadzący przedmiot</td><td>Pokrycia wymagań i sylabusa, rozumienia wzorców MVVM, EF Core i LINQ</td></tr>
+    <tr><td>Rekruter i recenzent kodu</td><td>Decyzji architektonicznych, jakości, testów i kompletności produktu</td></tr>
+    <tr><td>Przyszły użytkownik (handlarz)</td><td>Funkcji, przepływów pracy i reguł podatkowych</td></tr>
+  </tbody>
+</table>
+
+<h2>Konwencje</h2>
+<ul>
+  <li>Nazwy z kodu i bazy pisane są czcionką o stałej szerokości, np. <code>SilnikPodatkowy</code>, <code>DokumentSprzedazy</code>.</li>
+  <li>Domena jest opisywana po polsku (Pojazd, Zakup, Koszt). W kodzie i bazie wszystkie identyfikatory są angielskie (<code>Vehicle</code>, <code>Purchase</code>, <code>VehicleCost</code>; ADR-016), a mapę nazw zawiera <code>docs/NAMING.md</code>. Polskie terminy prawne zostają: <code>Nip</code>, <code>Pesel</code>, <code>Pcc</code>, <code>Ksef</code>.</li>
+  <li>Kwoty podawane są w złotych, chyba że zaznaczono walutę. Przykłady liczbowe są ilustracyjne.</li>
+  <li>Etapy oznaczają kolejność budowy: faza 0 to fundament (laboratorium 1), fazy 1–4 odpowiadają laboratoriom 2–5 i obejmują listy i formularze wszystkich 33 tabel, fazy 6–10 domykają całą firmę (rozdział 27).</li>
+</ul>
+
+<h1 class="chapter"><span class="num">Rozdział 2</span>Wizja i kontekst biznesowy</h1>
+<p class="lead">Handlarz, który sprowadza auta z zagranicy, często nie wie, ile naprawdę zarobił na konkretnym aucie. Koszty są rozproszone w zeszytach i arkuszach, a podatki zależą od sposobu zakupu. AutoHandel zbiera wszystko w teczce auta i liczy zysk automatycznie.</p>
+
+<h2>Problem</h2>
+<ul>
+  <li><b>Rozproszone koszty.</b> Transport, cło, akcyza, lakiernik, mechanik, detailing i opłaty rejestracyjne lądują w różnych miejscach. Prawdziwy koszt auta jest znany dopiero po fakcie, jeśli w ogóle.</li>
+  <li><b>Skomplikowane podatki.</b> Ten sam samochód może wymagać VAT 23%, VAT-marży, akcyzy 3,1% lub 18,6%, PCC 2%, cła 10% i VAT importowego, zależnie od tego, od kogo i skąd został kupiony. Błąd w procedurze kosztuje pieniądze i grozi sankcjami.</li>
+  <li><b>Zamrożony kapitał.</b> Auto stojące 90 dni na placu zjada zysk. Bez danych o wieku stanu decyzje o obniżce ceny są podejmowane na wyczucie.</li>
+  <li><b>Terminy.</b> Deklaracja AKC-U w 14 dni od wjazdu, PCC-3 w 14 dni od umowy, rejestracja w 30 dni, termin odpowiedzi na reklamację 14 dni. Przeoczenie oznacza kary.</li>
+  <li><b>KSeF.</b> Od 2026 roku faktury trafiają do Krajowego Systemu e-Faktur, a faktura VAT-marża wymaga poprawnych oznaczeń w strukturze FA(3).</li>
+</ul>
+
+<h2>Rozwiązanie i wyróżniki</h2>
+<p>Sercem aplikacji jest <b>silnik podatkowo-kosztowy</b>. Na podstawie scenariusza zakupu sam ustala, czy płacisz cło, akcyzę, PCC i VAT importowy, czy możesz odliczyć VAT i w jakiej procedurze musisz sprzedać auto. Wokół niego działają moduły: kokpit, analiza okazji, garaż i plac, warsztat, sprzedaż z dokumentami dla KSeF, CRM, finanse i analityka.</p>
+<div class="grid2">
+  <div class="card"><h4>Zysk co do złotówki</h4><p>Każdy koszt jest przypięty do auta, a zysk liczony na żywo z uwzględnieniem VAT-marży, akcyzy i kursu NBP.</p></div>
+  <div class="card"><h4>Import z całego świata</h4><p>Gotowe ustawienia dla 15 kierunków (Niemcy, Szwajcaria, Japonia, USA i inne) z cłem, walutą i transportem.</p></div>
+  <div class="card"><h4>Aplikacja podpowiada</h4><p>Kraj podpowiada walutę i cło, zakup podpowiada procedurę sprzedaży, historia podpowiada cenę. Użytkownik tylko potwierdza.</p></div>
+  <div class="card"><h4>Prosto mimo dużego zakresu</h4><p>Wszystko kręci się wokół teczki auta, a do każdej częstej akcji prowadzą najwyżej trzy kliknięcia lub paleta Ctrl+K.</p></div>
+</div>
+
+<h2>Rynek</h2>
+<p>Według danych Samar za 2026 rok najwięcej używanych aut przyjeżdża do Polski z Niemiec (277 tys., 52% importu). Dalej są Francja (56 tys.), USA (47 tys., jedyny duży kierunek ze wzrostem), Belgia, Holandia, Włochy, Dania, Austria i Szwajcaria (11 tys.). Japonia to mały, ale rosnący kierunek (1,2 tys., +9%), a z Chin przyjechało 526 aut, prawie 10 razy więcej niż rok wcześniej.</p>
+<div class="kpi">
+  <div><b>277 tys.</b><span>aut z Niemiec w 2026, 52% importu</span></div>
+  <div><b>47 tys.</b><span>aut z USA, kierunek ze wzrostem</span></div>
+  <div><b>12</b><span>obrotów stanu rocznie to dobry wynik dealera</span></div>
+  <div><b>3 dni</b><span>wzorcowy czas przygotowania auta</span></div>
+</div>
+
+<h2>Co mają profesjonalne systemy dealerskie</h2>
+<p>Systemy klasy DMS (Dealer Management System) łączą sześć obszarów. AutoHandel pokrywa je wszystkie, a jego wyróżnikiem jest silnik podatkowy dla importu, którego zagraniczne systemy nie mają.</p>
+<table>
+  <thead><tr><th style="width:18%">Obszar</th><th style="width:42%">Standard w branży</th><th>AutoHandel</th></tr></thead>
+  <tbody>
+    <tr><td>Stan i magazyn</td><td>auta w czasie rzeczywistym, lokalizacja, historia napraw, przygotowanie do sprzedaży</td><td>pojazdy, lokalizacje, warsztat, protokół przyjęcia</td></tr>
+    <tr><td>Wycena</td><td>dane rynkowe, pozycja ceny względem konkurencji</td><td>cena rynkowa, sugerowana cena z historii, historia zmian ceny</td></tr>
+    <tr><td>Sprzedaż i dokumenty</td><td>umowy, faktury, płatności, zaliczki</td><td>dokumenty sprzedaży, korekty, zaliczki, PDF, XML KSeF</td></tr>
+    <tr><td>CRM</td><td>zapytania, przypomnienia, jazdy próbne, e-mail</td><td>kartoteka klienta, zapytania, rezerwacje, jazdy próbne, oferta mailem</td></tr>
+    <tr><td>Marketing</td><td>ogłoszenia, zdjęcia, opisy</td><td>galeria, generator opisu, oferta PDF z kodem QR, strona www z ofertą</td></tr>
+    <tr><td>Analityka</td><td>rotacja, wiek aut, zysk na sztukę, czas przygotowania</td><td>moduł Analizy z przedziałami wieku i regułami cenowymi</td></tr>
+  </tbody>
+</table>
+<p>Branżowe wskaźniki wbudowane w kokpit i analitykę (Cox Automotive, Rework):</p>
+<ul>
+  <li><b>Rotacja stanu:</b> najlepsi dealerzy obracają stanem mniej więcej co 20 dni; dobry wynik to 12 obrotów rocznie.</li>
+  <li><b>Przedziały wieku auta:</b> 0–30 dni trzymasz cenę, 31–60 pierwsza korekta, 61–90 mocna zmiana pozycji cenowej, po 90 dniach decyzja o sprzedaży hurtowej lub zamianie.</li>
+  <li><b>Koszt pełny względem wartości rynkowej:</b> zakup, przygotowanie, transport i opłaty porównane z ceną, którą da rynek, zanim auto zostanie kupione.</li>
+</ul>
+
+<h2>Cele produktu i miary sukcesu</h2>
+<table>
+  <thead><tr><th style="width:34%">Cel</th><th>Miara</th></tr></thead>
+  <tbody>
+    <tr><td>Znany zysk na każdym aucie</td><td>100% sprzedanych aut ma pełny rachunek zysku (koszty, podatki, VAT)</td></tr>
+    <tr><td>Zero przeoczonych terminów</td><td>każdy termin AKC-U, PCC-3, rejestracji i reklamacji ma alert w kokpicie z wyprzedzeniem</td></tr>
+    <tr><td>Szybka obsługa</td><td>dodanie kosztu w mniej niż 10 s, nowe auto w mniej niż 2 min, sprzedaż z dokumentami w mniej niż 3 min</td></tr>
+    <tr><td>Krótszy czas stania aut</td><td>auta powyżej 60 dni widoczne z sugestią ceny, raport wieku stanu co miesiąc</td></tr>
+    <tr><td>Wartość dla portfolio</td><td>tryb demo z 25 autami, README z zrzutami, architektura i testy, które można pokazać</td></tr>
+  </tbody>
+</table>
+
+<h1 class="chapter"><span class="num">Rozdział 3</span>Użytkownicy, role i uprawnienia</h1>
+<p class="lead">System ma pięć ról. Rola decyduje o tym, które ekrany i pola użytkownik widzi, zgodnie z zasadą, że interfejs ukrywa to, czego ktoś nie potrzebuje.</p>
+<table>
+  <thead><tr><th style="width:17%">Rola</th><th style="width:38%">Typowe zadania</th><th>Uprawnienia</th></tr></thead>
+  <tbody>
+    <tr><td>Właściciel</td><td>decyzje o zakupie, ceny, wyniki, cele</td><td>pełny dostęp, w tym cena zakupu, zysk, cena minimalna, koszty stałe, użytkownicy i kopie</td></tr>
+    <tr><td>Kierownik oddziału</td><td>stan placu, przygotowanie aut, raporty oddziału</td><td>wszystko w swoim oddziale poza użytkownikami i kopiami; zysk widoczny</td></tr>
+    <tr><td>Sprzedawca</td><td>klienci, oferty, rezerwacje, jazdy próbne, sprzedaż</td><td>nie widzi ceny zakupu, zysku ani ceny minimalnej; sprzedaż poniżej ceny minimalnej wymaga zgody</td></tr>
+    <tr><td>Mechanik</td><td>zadania serwisowe, koszty napraw</td><td>tylko moduł Warsztat i dane techniczne auta</td></tr>
+    <tr><td>Księgowa</td><td>dokumenty, VAT, eksporty</td><td>odczyt dokumentów i raportów finansowych, eksport dla biura rachunkowego, bez edycji aut</td></tr>
+  </tbody>
+</table>
+<p>Uprawnienia są przypisane do akcji (np. <code>Pojazd.WidokCenyZakupu</code>, <code>Sprzedaz.PonizejCenyMinimalnej</code>), a rola to zestaw akcji. Dzięki temu nową rolę dodaje się konfiguracją, bez zmiany kodu (zasada otwarte-zamknięte). Szczegóły implementacji opisuje rozdział 17.</p>
+
+<h3>Persony</h3>
+<div class="grid2">
+  <div class="card"><h4>Marek, właściciel komisu</h4><p>Sprowadza 8–12 aut miesięcznie z Niemiec i USA. Chce wiedzieć rano, ile zarabia, gdzie leżą pieniądze i co musi dziś zrobić. Nie zna przepisów celnych na pamięć i nie chce ich znać.</p></div>
+  <div class="card"><h4>Ola, sprzedawczyni</h4><p>Rozmawia z klientami, wysyła oferty, umawia jazdy próbne. Potrzebuje karty auta ze zdjęciami i opisem oraz oferty PDF jednym kliknięciem.</p></div>
+</div>
+
+<h1 class="chapter"><span class="num">Rozdział 4</span>Zakres funkcjonalny</h1>
+<p class="lead">Osiem obszarów obejmuje całą firmę, a każdy z nich czyta i zapisuje dane w teczce auta. Silnik podatkowy, reguły podpowiedzi i integracje działają w tle dla wszystkich modułów.</p>
+
+<figure>
+<svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="13">
+  <g stroke="#9AA4B5" stroke-width="1.2">
+    <line x1="380" y1="175" x2="135" y2="110"/><line x1="380" y1="175" x2="380" y2="110"/><line x1="380" y1="175" x2="625" y2="110"/>
+    <line x1="265" y1="175" x2="245" y2="175"/><line x1="495" y1="175" x2="515" y2="175"/>
+    <line x1="380" y1="220" x2="135" y2="240"/><line x1="380" y1="220" x2="380" y2="240"/><line x1="380" y1="220" x2="625" y2="240"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#C7D0DD" stroke-width="1.2">
+    <rect x="20" y="20" width="230" height="90" rx="10"/><rect x="265" y="20" width="230" height="90" rx="10"/><rect x="510" y="20" width="230" height="90" rx="10"/>
+    <rect x="20" y="130" width="225" height="90" rx="10"/><rect x="515" y="130" width="225" height="90" rx="10"/>
+    <rect x="20" y="240" width="230" height="90" rx="10"/><rect x="265" y="240" width="230" height="90" rx="10"/><rect x="510" y="240" width="230" height="90" rx="10"/>
+  </g>
+  <rect x="265" y="130" width="230" height="90" rx="10" fill="#2563EB"/>
+  <text x="380" y="168" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Teczka auta</text>
+  <text x="380" y="188" text-anchor="middle" fill="#DBE6FD" font-size="11.5">dane, zdjęcia, koszty, dokumenty,</text>
+  <text x="380" y="203" text-anchor="middle" fill="#DBE6FD" font-size="11.5">historia, zysk na żywo</text>
+  <g font-size="11.5" fill="#5F6673" text-anchor="middle">
+    <text x="135" y="48" font-size="13" font-weight="700" fill="#0F172A">Handel</text><text x="135" y="68">okazje, zakupy, sprzedaż,</text><text x="135" y="84">komis, zamiana</text>
+    <text x="380" y="48" font-size="13" font-weight="700" fill="#0F172A">Serwis i koszty</text><text x="380" y="68">warsztat, zadania, koszty,</text><text x="380" y="84">budżet przygotowania</text>
+    <text x="625" y="48" font-size="13" font-weight="700" fill="#0F172A">Magazyn</text><text x="625" y="68">lokalizacje, plac, przyjęcia,</text><text x="625" y="84">przesunięcia, inwentaryzacja</text>
+    <text x="132" y="158" font-size="13" font-weight="700" fill="#0F172A">Klienci (CRM)</text><text x="132" y="178">kartoteka, zapytania,</text><text x="132" y="194">rezerwacje, jazdy próbne</text>
+    <text x="628" y="158" font-size="13" font-weight="700" fill="#0F172A">Dokumenty</text><text x="628" y="178">faktury, umowy, protokoły,</text><text x="628" y="194">numeracja, XML KSeF</text>
+    <text x="135" y="268" font-size="13" font-weight="700" fill="#0F172A">Finanse</text><text x="135" y="288">płatności, rozrachunki, kasa,</text><text x="135" y="304">koszty stałe, cele</text>
+    <text x="380" y="268" font-size="13" font-weight="700" fill="#0F172A">Analizy</text><text x="380" y="288">kokpit, rentowność, wiek stanu,</text><text x="380" y="304">raport miesięczny, ranking</text>
+    <text x="625" y="268" font-size="13" font-weight="700" fill="#0F172A">Administracja</text><text x="625" y="288">użytkownicy, role, oddziały,</text><text x="625" y="304">RODO, kopie, dziennik zmian</text>
+  </g>
+  <rect x="20" y="352" width="720" height="58" rx="10" fill="#EEF2F8" stroke="#C7D0DD"/>
+  <text x="380" y="376" text-anchor="middle" font-weight="700" fill="#0F172A">Warstwa wspólna: silnik podatkowy · reguły i podpowiedzi · integracje</text>
+  <text x="380" y="396" text-anchor="middle" font-size="11.5" fill="#5F6673">NBP (kursy), GUS (dane firm), biała lista VAT, VIES, NHTSA (VIN), KSeF, e-mail, PDF, Excel</text>
+</svg>
+<figcaption>Rys. 1. Mapa systemu: osiem obszarów wokół teczki auta i warstwa wspólna.</figcaption>
+</figure>
+
+<h2>Cykl życia auta</h2>
+<p>Cała aplikacja opiera się na cyklu życia auta: każdy ekran to inny etap tego samego procesu. Status zmienia się tylko przez dozwolone przejścia, które pilnuje domena (maszyna stanów, rozdział 13).</p>
+<figure>
+<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="13">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker></defs>
+  <g stroke="#6B7280" stroke-width="1.3" fill="none">
+    <path d="M170 52H198" marker-end="url(#ar)"/><path d="M350 52H378" marker-end="url(#ar)"/><path d="M530 52H558" marker-end="url(#ar)"/>
+    <path d="M635 74V146" marker-end="url(#ar)"/>
+    <path d="M558 168H532" marker-end="url(#ar)"/><path d="M378 168H352" marker-end="url(#ar)"/>
+    <path d="M95 74V146" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+    <path d="M635 190V215H275V192" marker-end="url(#ar)"/>
+    <path d="M455 146V128H600V146" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+  </g>
+  <g>
+    <rect x="20" y="30" width="150" height="44" rx="9" fill="#F1F3F6" stroke="#9CA3AF"/><text x="95" y="57" text-anchor="middle" font-weight="650" fill="#374151">Okazja</text>
+    <rect x="200" y="30" width="150" height="44" rx="9" fill="#E8F0FE" stroke="#2563EB"/><text x="275" y="57" text-anchor="middle" font-weight="650" fill="#1E40AF">Kupione</text>
+    <rect x="380" y="30" width="150" height="44" rx="9" fill="#F1ECFE" stroke="#7C3AED"/><text x="455" y="57" text-anchor="middle" font-weight="650" fill="#5B21B6">W transporcie</text>
+    <rect x="560" y="30" width="150" height="44" rx="9" fill="#FEF3E6" stroke="#D97706"/><text x="635" y="57" text-anchor="middle" font-weight="650" fill="#92400E">W przygotowaniu</text>
+    <rect x="560" y="146" width="150" height="44" rx="9" fill="#E9F7EE" stroke="#16A34A"/><text x="635" y="173" text-anchor="middle" font-weight="650" fill="#166534">Na sprzedaż</text>
+    <rect x="380" y="146" width="150" height="44" rx="9" fill="#E6F6F5" stroke="#0D9488"/><text x="455" y="173" text-anchor="middle" font-weight="650" fill="#115E59">Zarezerwowane</text>
+    <rect x="200" y="146" width="150" height="44" rx="9" fill="#E7EAF3" stroke="#1E3A8A"/><text x="275" y="173" text-anchor="middle" font-weight="650" fill="#1E3A8A">Sprzedane</text>
+    <rect x="20" y="146" width="150" height="44" rx="9" fill="#FFFFFF" stroke="#9CA3AF" stroke-dasharray="4 3"/><text x="95" y="173" text-anchor="middle" font-weight="650" fill="#6B7280" text-decoration="line-through">Odpuszczona</text>
+  </g>
+  <g font-size="10.5" fill="#5F6673">
+    <text x="102" y="112">rezygnacja z powodem</text>
+    <text x="642" y="112">przygotowanie gotowe</text>
+    <text x="470" y="122">anulowanie rezerwacji</text>
+    <text x="400" y="232">sprzedaż bez rezerwacji</text>
+    <text x="184" y="22">„Kupuję”</text>
+    <text x="364" y="22">wysyłka</text>
+    <text x="545" y="22">przyjazd</text>
+  </g>
+</svg>
+<figcaption>Rys. 2. Cykl życia auta: osiem statusów i dozwolone przejścia. Auto z UE kupione na miejscu może pominąć transport, auto z Polski od razu trafia do przygotowania.</figcaption>
+</figure>
+
+<h2>Moduły i ekrany</h2>
+<p>Okno ma stałe menu po lewej (Shell w trybie Locked), górny pasek z globalnym wyszukiwaniem i przyciskiem „+ Nowe auto”, a w środku aktywny ekran. Menu jest pogrupowane: <b>Pulpit</b> (Kokpit), <b>Handel</b> (Okazje, Pojazdy, Zakupy, Sprzedaż, Komis), <b>Serwis</b> (Warsztat), <b>Finanse</b> (Płatności, Kasa, Rozrachunki), <b>Kartoteki</b> (Klienci, Usługodawcy), <b>Analizy</b> (raporty) i <b>Ustawienia</b> (słowniki, firma, użytkownicy, wygląd).</p>
+<table>
+  <thead><tr><th style="width:18%">Ekran</th><th>Co robi</th></tr></thead>
+  <tbody>
+    <tr><td>Kokpit</td><td>Kafelki KPI z trendem, wiek stanu, lejek, lista „Do zrobienia dziś”, podpowiedzi, szybkie akcje, wykres zysku z 12 miesięcy (rozdział 5).</td></tr>
+    <tr><td>Okazje</td><td>Lista rozważanych aut z oceną 0–100. Karta okazji to kalkulator pełnego kosztu sprowadzenia na żywo; „Kupuję” zamienia okazję w zakup bez przepisywania, „Odpuszczam” archiwizuje z powodem.</td></tr>
+    <tr><td>Pojazdy</td><td>Tabela aut z filtrami (status, lokalizacja, marka, kraj, scenariusz), zapisanymi widokami, akcjami masowymi i sortowaniem po każdej kolumnie.</td></tr>
+    <tr><td>Karta pojazdu</td><td>Najważniejszy ekran: nagłówek ze zdjęciem i zyskiem na żywo, zakładki Dane, Zakup i podatki, Koszty, Warsztat, Zdjęcia, Sprzedaż, Dokumenty, Historia.</td></tr>
+    <tr><td>Zakupy</td><td>Kreator w trzech krokach: auto, sprzedający i scenariusz Z1–Z9, kwoty i daty; na końcu podgląd podatków i terminów.</td></tr>
+    <tr><td>Warsztat</td><td>Zadania pogrupowane po statusie z kosztem planowanym i rzeczywistym; zamknięcie zadania dodaje koszt do auta.</td></tr>
+    <tr><td>Sprzedaż</td><td>Dokumenty sprzedaży; nowy dokument przez okna modalne „Wybierz pojazd” i „Wybierz klienta”; procedura S1–S5 podpowiadana z zakupu; PDF i XML FA(3).</td></tr>
+    <tr><td>Komis</td><td>Auta przyjęte w komis: właściciel, kwota dla właściciela, prowizja, termin umowy i rozliczenie.</td></tr>
+    <tr><td>Finanse</td><td>Płatności ze sprawdzeniem białej listy, rozrachunki, kasa z limitami gotówki, koszty stałe, cele.</td></tr>
+    <tr><td>Analizy</td><td>Rentowność, szybko i wolno rotujące, wiek stanu, ceny i rynek, źródła i kraje, scenariusze, lejek okazji, raport miesięczny, warsztat; eksport PDF i Excel.</td></tr>
+    <tr><td>Ustawienia</td><td>Słowniki, dane firmy, oddziały, użytkownicy i role, stawki akcyzy i cła z datami, wygląd, kopie zapasowe.</td></tr>
+  </tbody>
+</table>

@@ -1,0 +1,300 @@
+<h1 class="chapter"><span class="num">Rozdział 5</span>Kluczowe funkcje</h1>
+<p class="lead">Pięć funkcji decyduje o wartości systemu: kokpit, karta pojazdu, koszty z zyskiem na żywo, dokumenty z kartotekami oraz analityka z inteligentnymi podpowiedziami.</p>
+
+<h2>Kokpit inteligentny</h2>
+<p>Kokpit odpowiada w 5 sekund na trzy pytania: ile zarabiam, gdzie leżą moje pieniądze i co muszę dziś zrobić. Każdy element jest klikalny i prowadzi do listy aut lub karty konkretnego auta.</p>
+<table>
+  <thead><tr><th style="width:18%">Element</th><th style="width:47%">Co pokazuje</th><th>Po kliknięciu</th></tr></thead>
+  <tbody>
+    <tr><td>Kafelki KPI</td><td>auta na stanie (w tym komis), kapitał w autach, zysk w miesiącu, średni zysk na auto, średni czas sprzedaży; każdy ze zmianą względem poprzedniego miesiąca</td><td>lista lub raport, który składa się na liczbę</td></tr>
+    <tr><td>Wiek stanu</td><td>słupki 0–30, 31–60, 61–90 i ponad 90 dni z liczbą aut i kapitałem</td><td>lista aut z przedziału</td></tr>
+    <tr><td>Lejek</td><td>okazje przeanalizowane, kupione, na sprzedaż, sprzedane w miesiącu</td><td>lista aut na etapie</td></tr>
+    <tr><td>Do zrobienia dziś</td><td>terminy AKC-U, PCC-3, rejestracji, płatności, umowy komisu, zadania warsztatu, jazdy próbne</td><td>karta auta lub dokument</td></tr>
+    <tr><td>Podpowiedzi</td><td>np. „3 auta stoją ponad 60 dni, sugerowana obniżka średnio 4%”</td><td>lista z przyciskiem „Zastosuj nową cenę”</td></tr>
+    <tr><td>Szybkie akcje</td><td>+ Okazja, + Zakup, + Sprzedaż, + Klient, Wyślij ofertę</td><td>formularz bez szukania w menu</td></tr>
+    <tr><td>Wykres</td><td>zysk i liczba sprzedanych aut z 12 miesięcy</td><td>raport miesięczny</td></tr>
+  </tbody>
+</table>
+<p>Nad każdym ekranem działa paleta poleceń <b>Ctrl+K</b>: wpisujesz fragment VIN, nazwisko albo „nowa faktura” i od razu przechodzisz do auta, klienta lub akcji.</p>
+
+<h2>Karta pojazdu i narzędzia sprzedaży</h2>
+<p>Każde auto otwiera się jednym kliknięciem z listy, kokpitu lub wyszukiwarki i pokazuje wszystko w jednym miejscu.</p>
+<div class="grid2">
+  <div class="card"><h4>Zawartość karty</h4><ul>
+    <li><b>Nagłówek:</b> zdjęcie główne, marka, model, rocznik, VIN, status, dni na stanie, cena, koszt dotychczasowy, zysk na żywo.</li>
+    <li><b>Galeria:</b> kolejność zdjęć, zdjęcie główne, podgląd pełnoekranowy, zdjęcia uszkodzeń oznaczone osobno.</li>
+    <li><b>Dane techniczne:</b> parametry, wyposażenie, opis, pomiar lakieru na każdym elemencie, liczba kluczyków, książka serwisowa.</li>
+    <li><b>Historia ceny</b> z datą i powodem, <b>dokumenty</b> (skany), <b>oś czasu</b> zdarzeń z użytkownikiem.</li></ul></div>
+  <div class="card"><h4>Narzędzia, które pomagają sprzedać</h4><ol>
+    <li>Oferta PDF z logo, galerią, danymi, ceną i kodem QR.</li>
+    <li>Oferta mailem z szablonem i PDF w załączniku, zapis w historii klienta.</li>
+    <li>Generator opisu ogłoszenia do skopiowania jednym przyciskiem.</li>
+    <li>Rezerwacja z zaliczką i terminem ważności.</li>
+    <li>Jazdy próbne z numerem prawa jazdy i przypomnieniem.</li>
+    <li>Porównanie dwóch lub trzech aut obok siebie.</li></ol></div>
+</div>
+
+<h2>Koszty auta i kalkulacja zysku</h2>
+<p>Każdy koszt dodaje się w kilka sekund, a zysk przelicza się na bieżąco po odjęciu zakupu, podatków, transportu, napraw, części, detailingu i VAT przy sprzedaży.</p>
+<ol>
+  <li><b>Szybki pasek kosztów:</b> kategoria (Lakiernik, Mechanik, Detailing, Części, Transport, Opłaty, Inne), kwota i Enter; opcjonalnie usługodawca, opis, faktura VAT, zdjęcie dokumentu.</li>
+  <li><b>Części i robocizna osobno</b>, żeby widać było, ile kosztują same części.</li>
+  <li><b>Koszt z warsztatu:</b> zamknięcie zadania dodaje jego koszt rzeczywisty bez przepisywania.</li>
+  <li><b>Szablony</b> typu „Pakiet przygotowania” dodawane jednym kliknięciem.</li>
+  <li><b>Koszt na kilka aut</b> dzielony po równo lub według wartości (np. laweta z dwoma autami).</li>
+  <li><b>Budżet przygotowania</b> z paskiem wykorzystania i alertem po przekroczeniu o ponad 20%.</li>
+  <li><b>Edycja w miejscu</b> z możliwością cofnięcia; każda zmiana trafia do historii.</li>
+</ol>
+<p>Przykład rachunku (dane ilustracyjne): Audi A4 2.0 TDI od osoby prywatnej z Niemiec (scenariusz Z5), sprzedane na marży po 41 dniach.</p>
+<table class="num" style="width:78%">
+  <thead><tr><th>Pozycja</th><th style="text-align:right">Kwota</th></tr></thead>
+  <tbody>
+    <tr><td>Sprzedaż brutto</td><td>99 900 zł</td></tr>
+    <tr><td>Zakup 18 500 EUR po kursie 4,25</td><td>−78 625 zł</td></tr>
+    <tr><td>Laweta z Niemiec</td><td>−2 200 zł</td></tr>
+    <tr><td>Akcyza 3,1%</td><td>−2 437 zł</td></tr>
+    <tr><td>Tłumaczenia, badanie, rejestracja</td><td>−600 zł</td></tr>
+    <tr><td>Lakiernik (zderzak, błotnik)</td><td>−2 500 zł</td></tr>
+    <tr><td>Mechanik (klocki, tarcze, olej)</td><td>−1 800 zł</td></tr>
+    <tr><td>Detailing</td><td>−600 zł</td></tr>
+    <tr><td>VAT od marży: (99 900 − 78 625) × 23/123</td><td>−3 978 zł</td></tr>
+    <tr class="total"><td>Zysk: 7,2% ceny, 175 zł za każdy dzień na stanie</td><td>7 160 zł</td></tr>
+  </tbody>
+</table>
+<p>Na karcie auta ten rachunek jest wykresem kaskadowym. Przed sprzedażą działa jako symulacja: zmiana ceny od razu pokazuje zysk i cenę minimalną „na zero”. Zysk jest liczony przed podatkiem dochodowym.</p>
+
+<h2>Dokumenty, magazyn i kartoteki</h2>
+<p>Każda operacja zostawia dokument z numerem, a każda osoba i auto mają kartotekę z pełną historią.</p>
+<table>
+  <thead><tr><th style="width:17%">Grupa</th><th style="width:50%">Dokumenty</th><th>Uwagi</th></tr></thead>
+  <tbody>
+    <tr><td>Zakup</td><td>umowa kupna od osoby prywatnej (generowana), faktura zakupu VAT lub VAT-marża, dokument celny, potwierdzenie aukcji</td><td>numer np. ZK/2026/12/004</td></tr>
+    <tr><td>Podatki</td><td>wyliczenie do AKC-U i PCC-3 z terminem</td><td>deklarację składa się w PUESC lub e-Urzędzie</td></tr>
+    <tr><td>Sprzedaż</td><td>faktura VAT, VAT-marża, zaliczkowa, WDT, eksportowa, umowa sprzedaży</td><td>FV/2026/12/001, PDF i XML FA(3)</td></tr>
+    <tr><td>Korekty</td><td>faktura korygująca (rabat, zwrot, błąd)</td><td>zmienia zysk auta i raport VAT</td></tr>
+    <tr><td>Magazyn</td><td>protokół przyjęcia, przesunięcie między lokalizacjami, protokół wydania</td><td>PDF do podpisu</td></tr>
+    <tr><td>Komis</td><td>umowa komisu, rozliczenie z właścicielem</td><td>termin umowy w kokpicie</td></tr>
+    <tr><td>Kasa</td><td>dowód wpłaty, potwierdzenie przelewu</td><td>płatność przypisana do dokumentu</td></tr>
+  </tbody>
+</table>
+<p><b>Magazyn:</b> każde auto ma lokalizację i status, przesunięcia zapisują się w historii, widok placu pokazuje miejsca wolne i zajęte, a lista kontrolna przyjęcia obejmuje kluczyki, dowód, kartę pojazdu, książkę serwisową i koła. Inwentaryzacja to lista aut do odhaczenia z wykazem różnic.</p>
+<p><b>Kartoteki:</b> klienci (dane, zgody RODO, historia, oferty, zapytania, jazdy, notatki), sprzedający i dostawcy (ze średnim zyskiem z ich aut), usługodawcy (koszty i terminowość) oraz pojazdy, także sprzedane, odnajdywane po VIN po latach.</p>
+
+<h2>Analityka sprzedaży i zarządzanie cenami</h2>
+<table>
+  <thead><tr><th style="width:20%">Raport</th><th style="width:47%">Co pokazuje</th><th>Decyzja</th></tr></thead>
+  <tbody>
+    <tr><td>Rentowność aut</td><td>cena, koszt pełny, VAT, zysk netto, zysk w %, dni na stanie, zysk na dzień</td><td>które auta kupować ponownie</td></tr>
+    <tr><td>Szybko i wolno</td><td>marki, modele, roczniki, napędy, przedziały cen po czasie sprzedaży i zysku</td><td>czego szukać, czego unikać</td></tr>
+    <tr><td>Wiek stanu</td><td>auta w przedziałach wieku z kosztem stania</td><td>co przecenić lub sprzedać hurtem</td></tr>
+    <tr><td>Ceny i rynek</td><td>cena wystawienia wobec rynkowej i sugerowanej, wpływ obniżek</td><td>gdzie cena jest za wysoka</td></tr>
+    <tr><td>Źródła i kraje</td><td>średni zysk i czas sprzedaży wg kraju i źródła</td><td>skąd sprowadzać</td></tr>
+    <tr><td>Scenariusze</td><td>zysk po VAT dla marży i 23%, akcyza w okresie</td><td>jak kupować</td></tr>
+    <tr><td>Lejek okazji</td><td>przeanalizowane, kupione, odpuszczone z powodem</td><td>czy kalkulator dobrze typuje</td></tr>
+    <tr><td>Raport miesięczny</td><td>przychód, koszty, zysk, VAT należny i naliczony</td><td>rozmowa z księgową</td></tr>
+    <tr><td>Warsztat</td><td>koszty planowane i rzeczywiste, czas przygotowania</td><td>z kim współpracować</td></tr>
+  </tbody>
+</table>
+<p>Zarządzanie cenami działa według zasady „przeceniaj według harmonogramu, nie emocji”: reguły dla przedziałów wieku, lista aut do przeglądu ceny i zmiana ceny kilku aut naraz z powodem zapisanym w historii.</p>
+
+<h2>Inteligentne funkcje</h2>
+<p>„Inteligencja” to przede wszystkim reguły i statystyka na własnych danych firmy, liczone w LINQ. Jest w pełni wytłumaczalna i nie wymaga usług zewnętrznych.</p>
+<ol>
+  <li><b>Sugerowana cena:</b> średnia cena i czas sprzedaży podobnych aut (ta sama marka i model, rocznik ±2 lata, przebieg ±30 tys. km), skorygowana o stan i wiek.</li>
+  <li><b>Ocena okazji 0–100:</b> przewidywany zysk, zysk w %, czas sprzedaży podobnych aut i ryzyko (szkoda, kierownica po prawej, brak historii).</li>
+  <li><b>Reguły alertów:</b> 45 dni – przegląd ceny, 60 – sugerowana obniżka, 90 – decyzja o sprzedaży hurtowej; terminy; zadania po terminie; koszt rzeczywisty wyższy od planu o ponad 20%.</li>
+  <li><b>Dopasowanie aut do klientów:</b> nowe auto sprawdzane z zapisanymi zapytaniami.</li>
+  <li><b>Kontrola błędów:</b> suma kontrolna VIN, blokada WDT dla auta z marży, ostrzeżenie przy sprzedaży poniżej kosztu i braku kursu NBP.</li>
+  <li><b>Paleta Ctrl+K</b> i skróty klawiszowe dla częstych akcji.</li>
+  <li><b>Później AI lokalnie (Ollama):</b> opis ogłoszenia, pytania do danych, ocena ryzyka okazji (wersja 2.0).</li>
+</ol>
+
+<h2>Funkcje firmowe</h2>
+<table>
+  <thead><tr><th style="width:21%">Funkcja</th><th style="width:63%">Jak działa</th><th>Faza</th></tr></thead>
+  <tbody>
+    <tr><td>Cena minimalna</td><td>pole widoczne tylko dla właściciela; sprzedaż poniżej wymaga zgody</td><td>3</td></tr>
+    <tr><td>Historia pojazdu</td><td>przebieg potwierdzony, szkody, liczba właścicieli, link do historiapojazdu.gov.pl, PDF raportu jako załącznik</td><td>2, 9</td></tr>
+    <tr><td>Ubezpieczenie i tablice</td><td>koszt z datą ważności; alert przed końcem OC krótkoterminowego i tablic wywozowych</td><td>3</td></tr>
+    <tr><td>Druki</td><td>oferta, karta za szybę z QR, umowy, protokoły, umowa komisu, potwierdzenie zaliczki, pełnomocnictwo</td><td>4, 6</td></tr>
+    <tr><td>Zamiana auta</td><td>kreator „Sprzedaż z zamianą”: oba dokumenty, PCC dla auta klienta, dopłata, jedna transakcja</td><td>6</td></tr>
+    <tr><td>Rezerwacje, jazdy</td><td>rezerwacja z zaliczką i terminem, jazda z numerem prawa jazdy, oba w kalendarzu</td><td>6</td></tr>
+    <tr><td>Reklamacje</td><td>rejestr z terminem odpowiedzi 14 dni; koszt naprawy obniża zysk sprzedanego auta</td><td>6</td></tr>
+    <tr><td>Kalendarz, powiadomienia</td><td>tydzień z jazdami, odbiorami, transportami, terminami; centrum powiadomień i e-mail</td><td>6</td></tr>
+    <tr><td>Koszty stałe</td><td>plac, ubezpieczenia, reklama, księgowa, pensje rozkładane na auta wg dni na stanie</td><td>7</td></tr>
+    <tr><td>Rozrachunki, kasa</td><td>należności i zobowiązania z terminami; gotówka z raportem kasowym</td><td>7</td></tr>
+    <tr><td>Cele sprzedażowe</td><td>cel miesięczny (liczba aut, zysk) z paskiem w kokpicie</td><td>7</td></tr>
+    <tr><td>Śledzenie rejestracji</td><td>kroki: dokumenty, tłumaczenia, akcyza, badanie, rejestracja, tablice; termin 30 dni</td><td>9</td></tr>
+    <tr><td>Wiele oddziałów</td><td>oddziały, przełącznik na pasku, raporty osobno i razem, przesunięcia aut</td><td>8</td></tr>
+    <tr><td>Import z Excela</td><td>kreator z dopasowaniem kolumn, podglądem i walidacją</td><td>9</td></tr>
+    <tr><td>Strona z ofertą</td><td>generowana strona www (HTML, zdjęcia, JSON); QR z oferty prowadzi do strony auta</td><td>9</td></tr>
+  </tbody>
+</table>
+
+<h1 class="chapter"><span class="num">Rozdział 6</span>Przepływy pracy</h1>
+<p class="lead">Pięć typowych sytuacji pokazuje, jak aplikacja prowadzi handlarza od pomysłu do pieniędzy na koncie. Każdy przepływ jest też scenariuszem testu ręcznego przed wydaniem (rozdział 24).</p>
+<div class="grid2">
+<div class="card"><h4>A. Audi z Niemiec od osoby prywatnej (Z5 → S2)</h4><ol>
+  <li>Okazje: ogłoszenie z mobile.de (18 500 EUR, 2.0 TDI). Kurs EUR z NBP, laweta, akcyza 3,1%, tłumaczenia, badanie, rejestracja, porównanie z rynkiem i zysk.</li>
+  <li>„Kupuję”: zakup Z5, w kokpicie terminy AKC-U (14 dni od wjazdu) i rejestracji (30 dni).</li>
+  <li>Warsztat: klocki, detailing; koszty trafiają na kartę.</li>
+  <li>Sprzedaż: aplikacja wybiera VAT-marżę, liczy VAT od marży, tworzy PDF i XML FA(3).</li></ol></div>
+<div class="card"><h4>B. Toyota z aukcji w Japonii (Z8 → S1)</h4><ol>
+  <li>Okazje: cena w JPY z arkusza aukcyjnego, ocena aukcyjna, przełącznik „preferencja celna”.</li>
+  <li>Zakup: zaliczka dla importera, płatność końcowa, transport Ro-Ro, cło 10%, akcyza od wartości z cłem, VAT importowy 23% do odliczenia.</li>
+  <li>Warsztat: przeróbka świateł i licznika na km/h, badanie techniczne.</li>
+  <li>Sprzedaż z VAT 23% od całej ceny.</li></ol></div>
+<div class="card"><h4>C. Nowe auto od polskiego dealera (Z1 → S1)</h4><ol>
+  <li>Zakup na fakturę VAT 23%: VAT do odliczenia, akcyzy brak.</li>
+  <li>Sprzedaż z VAT 23%; raport miesięczny pokazuje VAT należny minus naliczony.</li></ol></div>
+<div class="card"><h4>D. Auto przyjęte w komis (Z9 → S2)</h4><ol>
+  <li>Właściciel jako klient, kwota dla niego, prowizja, termin umowy.</li>
+  <li>Auto z oznaczeniem „komis” nie wlicza się do zamrożonego kapitału.</li>
+  <li>Po sprzedaży rozliczenie z właścicielem; zysk to prowizja minus koszty, VAT od marży.</li></ol></div>
+<div class="card" style="grid-column: span 2"><h4>E. Sprzedaż na eksport (S3 albo S4)</h4><ol>
+  <li>Klient z Czech z numerem VAT-UE: sprawdzenie w VIES, czy auto kupiono z VAT (wtedy WDT 0%), przypomnienie o dowodach wywozu.</li>
+  <li>Klient spoza UE: eksport 0% po potwierdzeniu wywozu z urzędu celnego.</li>
+  <li>Auto kupione na marży: aplikacja blokuje WDT 0% i oznacza transakcję do konsultacji z księgową.</li></ol></div>
+</div>
+
+<h1 class="chapter"><span class="num">Rozdział 7</span>Reguły podatkowe i scenariusze</h1>
+<p class="lead">Sposób zakupu auta decyduje o wszystkim: jakie podatki zapłacisz, czy odzyskasz VAT i w jakiej procedurze musisz sprzedać. Reguły są danymi w tabeli <code>ScenariuszPodatkowy</code> i strategiami w domenie, więc użytkownik wybiera tylko scenariusz, a resztę liczy silnik.</p>
+<h2>Scenariusze zakupu</h2>
+<table>
+  <thead><tr><th style="width:22%">Scenariusz</th><th style="width:18%">Dokument</th><th style="width:22%">Podatki przy zakupie</th><th style="width:16%">VAT do odliczenia</th><th>Sprzedaż</th></tr></thead>
+  <tbody>
+    <tr><td>Z1. Nowe od dealera w PL</td><td>faktura VAT 23%</td><td>brak (akcyzę zapłacił dealer)</td><td>tak, 100%</td><td>VAT 23%</td></tr>
+    <tr><td>Z2. Używane od firmy w PL</td><td>faktura VAT 23%</td><td>brak</td><td>tak, 100%</td><td>VAT 23%</td></tr>
+    <tr><td>Z3. Używane od firmy w PL</td><td>faktura VAT-marża</td><td>brak</td><td>nie</td><td>VAT-marża</td></tr>
+    <tr><td>Z4. Od osoby prywatnej w PL</td><td>umowa kupna-sprzedaży</td><td>PCC 2% (PCC-3 w 14 dni)</td><td>nie</td><td>VAT-marża</td></tr>
+    <tr><td>Z5. Od osoby prywatnej z UE</td><td>umowa</td><td>akcyza (AKC-U w 14 dni od wjazdu)</td><td>nie</td><td>VAT-marża</td></tr>
+    <tr><td>Z6. Od dealera z UE na marży</td><td>faktura z adnotacją o marży (DE §25a)</td><td>akcyza</td><td>nie</td><td>VAT-marża</td></tr>
+    <tr><td>Z7. Od dealera z UE netto</td><td>faktura 0% (WDT u sprzedawcy)</td><td>akcyza + VAT 23% od WNT</td><td>tak (neutralnie)</td><td>VAT 23%</td></tr>
+    <tr><td>Z8. Import spoza UE</td><td>faktura lub potwierdzenie aukcji + zgłoszenie celne</td><td>cło 10%, akcyza, VAT importowy 23%</td><td>tak, VAT importowy</td><td>VAT 23%</td></tr>
+    <tr><td>Z9. Auto w komis</td><td>umowa komisu</td><td>brak, auto nie jest firmy</td><td>nie</td><td>sprzedaż w imieniu firmy, zysk = prowizja</td></tr>
+  </tbody>
+</table>
+<h2>Scenariusze sprzedaży</h2>
+<table>
+  <thead><tr><th style="width:22%">Scenariusz</th><th style="width:16%">VAT</th><th style="width:36%">Warunek</th><th>Dokument</th></tr></thead>
+  <tbody>
+    <tr><td>S1. Sprzedaż krajowa</td><td>23% od całej ceny</td><td>auto kupione z odliczeniem VAT (Z1, Z2, Z7, Z8)</td><td>faktura VAT w KSeF</td></tr>
+    <tr><td>S2. Krajowa na marży</td><td>23/123 od marży</td><td>auto kupione bez VAT (Z3–Z6, komis)</td><td>faktura VAT-marża, w FA(3) znacznik P_PMarzy_3_1</td></tr>
+    <tr><td>S3. Firma z UE (WDT)</td><td>0%</td><td>ważny VAT-UE nabywcy (VIES), dowody wywozu, auto spoza procedury marży</td><td>faktura 0% WDT</td></tr>
+    <tr><td>S4. Eksport poza UE</td><td>0%</td><td>potwierdzenie wywozu z urzędu celnego</td><td>faktura 0% eksport</td></tr>
+    <tr><td>S5. Osoba prywatna z UE</td><td>jak w kraju</td><td>wyjątek: nowy środek transportu zawsze jako WDT</td><td>faktura</td></tr>
+  </tbody>
+</table>
+<h2>Reguły, których pilnuje silnik</h2>
+<ul>
+  <li>Auto zarejestrowane już w Polsce nie płaci akcyzy drugi raz; akcyza dotyczy tylko aut sprowadzanych.</li>
+  <li>Przy aucie kupionym na odsprzedaż VAT odlicza się w 100%, a nie w 50% jak przy aucie firmowym, pod warunkiem że auto jest towarem handlowym.</li>
+  <li>Auto kupione na marży nie może być sprzedane jako WDT 0%; eksport auta z marży i nietypowe przypadki są oznaczane „do konsultacji z księgową”.</li>
+  <li>Przy komisie od osoby prywatnej podstawą marży jest kwota należna właścicielowi, a auto nie wlicza się do zamrożonego kapitału.</li>
+  <li>Dokument wysłany do KSeF zmienia się tylko fakturą korygującą.</li>
+</ul>
+<h2>Wzory obliczeń zysku</h2>
+<pre><span class="c">// Auto kupione z VAT (Z1, Z2, Z7, Z8): VAT jest neutralny, liczymy netto</span>
+Zysk = SprzedazNetto − ZakupNetto − KosztyNetto − PodatkiBezVat
+
+<span class="c">// Auto na marży (Z3–Z6, komis): VAT płacony od marży przy sprzedaży</span>
+VatMarzy = (SprzedazBrutto − CenaNabycia) × 23 / 123
+Zysk     = SprzedazBrutto − VatMarzy − CenaNabycia − Koszty − Podatki</pre>
+<h2>KSeF</h2>
+<p>Obowiązek KSeF obejmuje duże firmy od 1 lutego 2026, pozostałe od 1 kwietnia 2026, a najmniejsze (sprzedaż do 10 tys. zł miesięcznie) od 1 stycznia 2027. Ministerstwo Finansów udostępnia środowisko testowe API KSeF 2.0 (api-test.ksef.mf.gov.pl), gdzie faktury nie mają skutków prawnych, oraz oficjalnego klienta C# na licencji MIT. AutoHandel generuje XML w strukturze FA(3), waliduje go schematem XSD i w fazie 9 wysyła na środowisko testowe.</p>
+
+<h1 class="chapter"><span class="num">Rozdział 8</span>Koszty importu, kraje i portale</h1>
+<p class="lead">Koszt sprowadzenia zależy od kierunku: z UE płacisz akcyzę i opłaty, spoza UE dochodzą cło i VAT importowy. Aplikacja liczy to z parametrów pojazdu: kraju, pojemności, napędu, ceny i waluty.</p>
+<h2>Składniki kosztu</h2>
+<table>
+  <thead><tr><th style="width:15%">Pozycja</th><th style="width:40%">UE (Niemcy, Austria)</th><th>Spoza UE (Japonia, USA)</th></tr></thead>
+  <tbody>
+    <tr><td>Cena zakupu</td><td>w EUR, kursem NBP</td><td>w JPY lub USD, kursem NBP</td></tr>
+    <tr><td>Opłaty</td><td>zwykle brak lub prowizja</td><td>opłata aukcyjna, prowizja importera, zaliczka 10–30%</td></tr>
+    <tr><td>Transport</td><td>laweta lub dojazd na kołach</td><td>Ro-Ro ok. 700–1000 USD lub kontener ok. 900–1800 USD z Japonii, port 300–500 USD</td></tr>
+    <tr><td>Cło</td><td>brak</td><td>10% wartości celnej (cena + fracht + ubezpieczenie)</td></tr>
+    <tr><td>Akcyza</td><td>3,1% do 2000 cm³, 18,6% powyżej; PHEV do 2000 cm³ 0%, 2001–3500 cm³ 9,3% (do końca 2027); BEV 0%</td><td>te same stawki, od wartości celnej z cłem</td></tr>
+    <tr><td>VAT</td><td>brak przy aucie używanym; 23% dla nowego środka transportu (poniżej 6000 km lub 6 miesięcy)</td><td>23% od wartości celnej + cło + akcyza</td></tr>
+    <tr><td>PCC</td><td>2% tylko przy zakupie od osoby prywatnej</td><td>nie dotyczy</td></tr>
+    <tr><td>Rejestracja</td><td>tłumaczenia 150–300 zł, badanie ok. 169 zł, tablice ok. 80 zł, dowód i karta ok. 70 zł</td><td>to samo + przeróbki aut z kierownicą po prawej</td></tr>
+  </tbody>
+</table>
+<p>Kolejność obliczeń dla importu spoza UE realizuje <code>KalkulatorImportu</code> w domenie:</p>
+<pre>WartoscCelna = (Cena + Fracht + Ubezpieczenie) × KursNBP
+Clo          = 10% × WartoscCelna                       <span class="c">// 0% z dowodem pochodzenia</span>
+Akcyza       = Stawka(pojemność, napęd) × (WartoscCelna + Clo)
+VatImportowy = 23% × (WartoscCelna + Clo + Akcyza)      <span class="c">// do odliczenia</span>
+KosztPelny   = WartoscCelna + Clo + Akcyza + Oplaty + Naprawy + Rejestracja</pre>
+<p>Terminy pilnowane przez aplikację: AKC-U w 14 dni od wjazdu, PCC-3 w 14 dni od umowy, rejestracja w 30 dni. Urząd liczy akcyzę od wartości rynkowej i może zakwestionować zaniżoną cenę.</p>
+
+<h2>Kraje importu</h2>
+<p>Słownik <code>Kraj</code> ma gotowe ustawienia dla najpopularniejszych kierunków: kod ISO, strefę (UE, EFTA/EOG, poza UE), walutę, domyślną stawkę cła, umowę preferencyjną, ruch lewostronny, typowy transport z kosztem i czasem dostawy.</p>
+<table>
+  <thead><tr><th style="width:17%">Kraj</th><th style="width:11%">Strefa</th><th style="width:9%">Waluta</th><th style="width:14%">Cło</th><th>Na co zwraca uwagę aplikacja</th></tr></thead>
+  <tbody>
+    <tr><td>Niemcy</td><td>UE</td><td>EUR</td><td>brak</td><td>największy wybór, faktura z marżą (§25a) albo netto (WNT)</td></tr>
+    <tr><td>Francja, Belgia, Holandia</td><td>UE</td><td>EUR</td><td>brak</td><td>auta poleasingowe i firmowe, zwykle faktury netto</td></tr>
+    <tr><td>Włochy, Austria</td><td>UE</td><td>EUR</td><td>brak</td><td>w Austrii auta droższe przez lokalny podatek NoVA</td></tr>
+    <tr><td>Dania, Szwecja, Czechy</td><td>UE</td><td>DKK, SEK, CZK</td><td>brak</td><td>przeliczenie z mniej typowej waluty kursem NBP</td></tr>
+    <tr><td>Szwajcaria</td><td>EFTA</td><td>CHF</td><td>10% (0% z dowodem)</td><td>odprawa, VAT importowy, auta zadbane i dobrze wyposażone</td></tr>
+    <tr><td>Norwegia</td><td>EOG</td><td>NOK</td><td>jak Szwajcaria</td><td>dużo aut elektrycznych (akcyza 0%)</td></tr>
+    <tr><td>Wielka Brytania</td><td>poza UE</td><td>GBP</td><td>jak Szwajcaria</td><td>kierownica po prawej, niższa cena odsprzedaży</td></tr>
+    <tr><td>USA, Kanada</td><td>poza UE</td><td>USD, CAD</td><td>10%</td><td>aukcje Copart i IAAI, auta po szkodach, kontener, odprawa w porcie</td></tr>
+    <tr><td>Japonia</td><td>poza UE</td><td>JPY</td><td>10% (0% z dowodem)</td><td>aukcje USS, TAA, JU, ARAI przez importera, ocena aukcyjna</td></tr>
+    <tr><td>Chiny, Emiraty</td><td>poza UE</td><td>USD, CNY</td><td>10%</td><td>nowy kierunek, auta nowe lub prawie nowe</td></tr>
+  </tbody>
+</table>
+<p>Od listopada 2025 polskie urzędy celne wymagają deklaracji producenta lub autoryzowanego dealera, żeby wydać świadectwo EUR.1 dla auta używanego. Dlatego kalkulator domyślnie liczy 10% cła, a 0% włącza przełącznik „mam dowód pochodzenia”.</p>
+
+<h2>Portale i aukcje</h2>
+<table>
+  <thead><tr><th style="width:17%">Źródło</th><th style="width:38%">API</th><th style="width:20%">Dostęp</th><th>Plan</th></tr></thead>
+  <tbody>
+    <tr><td>mobile.de</td><td>Search, Seller, Ad-Stream, Insights, Lead</td><td>konto dealerskie lub API-Account</td><td>v2.0: wycena rynkowa</td></tr>
+    <tr><td>AutoScout24</td><td>wystawianie własnych aut, statystyki</td><td>przez partnera danych</td><td>v2.0: publikacja</td></tr>
+    <tr><td>Otomoto</td><td>dodawanie, edycja, usuwanie własnych ogłoszeń</td><td>partner API</td><td>v2.0: wystawianie</td></tr>
+    <tr><td>Copart, IAAI</td><td>brak publicznego API</td><td>licencjonowany pośrednik</td><td>ręcznie lub CSV</td></tr>
+    <tr><td>Aukcje w Japonii</td><td>brak publicznego API</td><td>importer</td><td>ręcznie z arkusza aukcyjnego</td></tr>
+    <tr><td>API NBP</td><td>kursy z tabeli A, JSON, bez klucza</td><td>otwarte</td><td>rdzeń</td></tr>
+  </tbody>
+</table>
+<p>W rdzeniu działa moduł „Okazje”: dane ogłoszenia wpisuje się lub wkleja, a aplikacja liczy pełny koszt, porównuje z ceną rynkową i pokazuje zysk. Scrapery portali łamią regulaminy, więc nie są używane.</p>
+
+<h1 class="chapter"><span class="num">Rozdział 9</span>Integracje zewnętrzne i zgodność</h1>
+<p class="lead">System sam pobiera dane z publicznych rejestrów i pilnuje przepisów przy pieniądzach. Każde sprawdzenie zostawia ślad w dzienniku zmian (kto, kiedy, wynik), co przydaje się przy kontroli skarbowej.</p>
+<table>
+  <thead><tr><th style="width:17%">Funkcja</th><th style="width:44%">Jak działa</th><th style="width:27%">Źródło</th><th>Faza</th></tr></thead>
+  <tbody>
+    <tr><td>Dane firmy po NIP</td><td>NIP wypełnia nazwę, adres i REGON w formularzu klienta lub usługodawcy</td><td>API REGON (GUS), bezpłatne, klucz na wniosek</td><td>1</td></tr>
+    <tr><td>Biała lista VAT</td><td>przed przelewem sprawdzenie konta na wykazie podatników VAT, potwierdzenie w teczce</td><td>wykazpodatnikowvat.mf.gov.pl/api (od 1.12.2026), 100 wyszukań dziennie</td><td>7</td></tr>
+    <tr><td>Numer VAT-UE</td><td>przy zakupie od firmy z UE i przy WDT; bez ważnego numeru brak stawki 0%</td><td>VIES Komisji Europejskiej</td><td>2, 4</td></tr>
+    <tr><td>Limit gotówki B2B</td><td>płatność gotówką od firmy powyżej 15 000 zł blokowana: „tylko przelew”</td><td>Prawo przedsiębiorców</td><td>7</td></tr>
+    <tr><td>Gotówka ≥ 10 000 EUR</td><td>kreator identyfikacji klienta (dokument, PESEL, beneficjent) i wpis do rejestru</td><td>ustawa AML</td><td>7</td></tr>
+    <tr><td>Faktura w walucie</td><td>kwoty w EUR, VAT w złotych po kursie NBP z ostatniego dnia roboczego przed obowiązkiem podatkowym</td><td>API NBP</td><td>7</td></tr>
+    <tr><td>Zakup w walucie</td><td>cena w EUR, USD, JPY, CHF przeliczana kursem z dnia zakupu, kurs zapisany</td><td>API NBP</td><td>2</td></tr>
+    <tr><td>Dekoder VIN</td><td>VIN wypełnia markę, model, rok i silnik</td><td>NHTSA vPIC</td><td>2</td></tr>
+    <tr><td>KSeF</td><td>XML FA(3), walidacja XSD, wysyłka na środowisko testowe</td><td>KSeF.Client (MF, MIT)</td><td>4, 9</td></tr>
+    <tr><td>E-mail</td><td>oferty, dokumenty, potwierdzenia rezerwacji</td><td>SMTP przez MailKit</td><td>4, 6</td></tr>
+  </tbody>
+</table>
+<p>Płatność powyżej 15 000 zł na rachunek spoza białej listy odbiera prawo do kosztu i grozi solidarną odpowiedzialnością za VAT, dlatego sprawdzenie stoi przed każdym przelewem. Każda integracja jest za interfejsem w warstwie aplikacji, ma limit czasu, ponawianie i ręczny wpis jako zapas (rozdział 15).</p>
+
+<h1 class="chapter"><span class="num">Rozdział 10</span>Wymagania niefunkcjonalne</h1>
+<p class="lead">Wymagania niefunkcjonalne mają mierzalne progi. Każde ma przypisane rozwiązanie w architekturze i sposób weryfikacji.</p>
+<table>
+  <thead><tr><th style="width:16%">Obszar</th><th style="width:38%">Wymaganie</th><th style="width:30%">Rozwiązanie</th><th>Weryfikacja</th></tr></thead>
+  <tbody>
+    <tr><td>Wydajność</td><td>lista 1000 aut otwiera się w mniej niż 1 s; formularz w mniej niż 300 ms; interfejs nigdy się nie zawiesza</td><td>AsNoTracking, projekcje LINQ, stronicowanie, indeksy, async/await, miniatury</td><td>pomiar na danych testowych</td></tr>
+    <tr><td>Poprawność</td><td>obliczenia podatków i zysku zgodne z regułami co do grosza</td><td>decimal, typ <code>Pieniadz</code>, zaokrąglanie w jednym miejscu, testy jednostkowe</td><td>testy wszystkich Z1–Z9, S1–S5</td></tr>
+    <tr><td>Spójność danych</td><td>zapis wielotabelowy całkowity albo żaden; numeracja bez dziur</td><td>Unit of Work z transakcją, numer nadawany w tej samej transakcji</td><td>testy integracyjne</td></tr>
+    <tr><td>Bezpieczeństwo</td><td>hasła nieodwracalne, dostęp według ról, sekrety poza kodem</td><td>PBKDF2 z solą, uprawnienia do akcji, SecureStorage</td><td>przegląd kodu, testy uprawnień</td></tr>
+    <tr><td>Audyt</td><td>każda zmiana danych z autorem, czasem, wartościami przed i po</td><td>interceptor SaveChanges, tabela <code>DziennikZmian</code></td><td>test integracyjny</td></tr>
+    <tr><td>RODO</td><td>zgody z datą, eksport danych, anonimizacja po okresie przechowywania</td><td>moduł RODO, maskowanie danych osobowych</td><td>scenariusz testowy</td></tr>
+    <tr><td>Niezawodność</td><td>brak bazy lub internetu nie zamyka aplikacji</td><td>globalny handler, ekran „Połącz ponownie”, ponawianie, tryb ręczny</td><td>test z wyłączoną bazą</td></tr>
+    <tr><td>Kopie</td><td>codzienna kopia, 30 ostatnich, przywracanie z kreatora</td><td>BACKUP DATABASE + kopia zdjęć</td><td>próba odtworzenia</td></tr>
+    <tr><td>Użyteczność</td><td>nowy użytkownik dodaje i sprzedaje auto bez instrukcji</td><td>kreatory, podpowiedzi, puste stany z akcją</td><td>test z osobą spoza projektu</td></tr>
+    <tr><td>Dostępność</td><td>kontrast co najmniej 4,5:1, pełna obsługa klawiatury</td><td>tokeny kolorów, kolejność Tab, skróty</td><td>lista kontrolna WCAG AA</td></tr>
+    <tr><td>Utrzymywalność</td><td>warstwy niezależne, logika testowalna bez bazy i UI</td><td>Clean Architecture, reguła zależności</td><td>testy architektury (ArchUnitNET)</td></tr>
+    <tr><td>Przenośność</td><td>Windows 10 (19041) i Windows 11</td><td>.NET MAUI, MSIX</td><td>instalacja na czystym systemie</td></tr>
+  </tbody>
+</table>

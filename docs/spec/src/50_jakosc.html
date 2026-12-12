@@ -1,0 +1,202 @@
+<div class="partpage"><div class="pline"></div><div class="pnum">Część V</div><h1 class="part">Jakość i realizacja</h1><div class="pdesc">Standardy kodu, Definition of Done, strategia testów, repozytorium i CI, stos technologiczny, plan budowy, mapowanie na wymagania przedmiotu i ryzyka.</div></div>
+
+<h1 class="chapter"><span class="num">Rozdział 23</span>Standardy kodu i Definition of Done</h1>
+<p class="lead">Standard jest egzekwowany przez narzędzia tam, gdzie się da (analizatory, <code>.editorconfig</code>, testy architektury), a przez listę kontrolną tam, gdzie potrzebny jest osąd. Kod ma czytać się jak dobrze napisana proza: nazwy mówią, co robią, funkcje są krótkie i robią jedną rzecz.</p>
+
+<h2>Nazewnictwo</h2>
+<table class="plain">
+  <thead><tr><th style="width:24%">Element</th><th>Konwencja</th><th style="width:30%">Przykład</th></tr></thead>
+  <tbody>
+    <tr><td>Język nazw</td><td>domena po polsku (jak baza i wykład), terminy techniczne .NET po angielsku tam, gdzie są ugruntowane (<code>Handler</code>, <code>Interceptor</code>, <code>ViewModel</code>)</td><td><code>KupPojazdHandler</code></td></tr>
+    <tr><td>Klasy, metody, właściwości</td><td>PascalCase; klasy to rzeczowniki, metody to czasowniki</td><td><code>Pojazd.ZmienStatus()</code></td></tr>
+    <tr><td>Interfejsy</td><td>prefiks <code>I</code>; porty nazwane rolą, nie technologią</td><td><code>IKursyWalut</code>, nie <code>INbpService</code></td></tr>
+    <tr><td>Pola prywatne, parametry</td><td><code>_camelCase</code> / <code>camelCase</code></td><td><code>_zegar</code>, <code>idPojazdu</code></td></tr>
+    <tr><td>Asynchroniczne</td><td>sufiks <code>Async</code>, ostatni parametr <code>CancellationToken ct</code></td><td><code>PobierzKursAsync(waluta, data, ct)</code></td></tr>
+    <tr><td>Wartości logiczne</td><td>prefiks <code>Czy</code> / <code>Ma</code></td><td><code>CzyKomis</code>, <code>MaBledy</code></td></tr>
+    <tr><td>Polecenia i zapytania</td><td><code>Czasownik + Rzeczownik + Polecenie/Zapytanie</code></td><td><code>WystawFakturePolecenie</code></td></tr>
+    <tr><td>Widoki i VM</td><td><code>XxxPage</code> + <code>XxxViewModel</code>, okna modalne w <code>Views/Modals</code></td><td><code>KartaPojazduPage</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Zasady pisania kodu</h2>
+<div class="grid2">
+  <div class="card"><h4>Funkcje</h4><ul><li>robią jedną rzecz, mają do ok. 20 linii</li><li>0–3 parametry; więcej to obiekt parametru</li><li>bez flag logicznych zmieniających działanie</li><li>bez efektów ubocznych ukrytych w nazwie „Pobierz”</li></ul></div>
+  <div class="card"><h4>Klasy</h4><ul><li>jedna odpowiedzialność, jeden powód do zmiany</li><li><code>sealed</code> domyślnie, dziedziczenie świadomie</li><li>zależności przez konstruktor (primary constructor)</li><li>niezmienność tam, gdzie się da (<code>record</code>, <code>init</code>)</li></ul></div>
+  <div class="card"><h4>Komentarze</h4><ul><li>kod tłumaczy się sam; komentarz mówi „dlaczego”, nie „co”</li><li>komentarz przy każdym przepisie podatkowym z podstawą prawną</li><li>XML-doc na publicznych portach i obiektach domeny</li><li>bez zakomentowanego kodu (jest Git)</li></ul></div>
+  <div class="card"><h4>Błędy i null</h4><ul><li>nullable reference types włączone wszędzie</li><li>błędy biznesowe jako <code>Wynik</code>, awarie jako wyjątki</li><li>bez zwracania <code>null</code> z kolekcji (pusta lista)</li><li>strażnicy na wejściu (<code>ArgumentNullException.ThrowIfNull</code>)</li></ul></div>
+</div>
+
+<h2>Konfiguracja kompilacji</h2>
+<pre><span class="c">&lt;!-- Directory.Build.props: wspólne dla wszystkich projektów --&gt;</span>
+&lt;<span class="t">PropertyGroup</span>&gt;
+  &lt;<span class="t">LangVersion</span>&gt;latest&lt;/<span class="t">LangVersion</span>&gt;
+  &lt;<span class="t">Nullable</span>&gt;enable&lt;/<span class="t">Nullable</span>&gt;
+  &lt;<span class="t">ImplicitUsings</span>&gt;enable&lt;/<span class="t">ImplicitUsings</span>&gt;
+  &lt;<span class="t">TreatWarningsAsErrors</span>&gt;true&lt;/<span class="t">TreatWarningsAsErrors</span>&gt;
+  &lt;<span class="t">AnalysisLevel</span>&gt;latest-recommended&lt;/<span class="t">AnalysisLevel</span>&gt;
+  &lt;<span class="t">EnforceCodeStyleInBuild</span>&gt;true&lt;/<span class="t">EnforceCodeStyleInBuild</span>&gt;
+  &lt;<span class="t">ManagePackageVersionsCentrally</span>&gt;true&lt;/<span class="t">ManagePackageVersionsCentrally</span>&gt;  <span class="c">&lt;!-- Directory.Packages.props --&gt;</span>
+&lt;/<span class="t">PropertyGroup</span>&gt;</pre>
+<p><code>.editorconfig</code> ustala wcięcia (4 spacje), styl nawiasów, <code>var</code> przy oczywistym typie, file-scoped namespaces, kolejność <code>using</code> i poziomy reguł analizatorów. Rider i <code>dotnet format</code> stosują te same reguły, a CI odrzuca kod, który ich nie spełnia.</p>
+
+<h2>Code smells, których unikamy</h2>
+<table class="plain">
+  <thead><tr><th style="width:28%">Zapach</th><th>Objaw w takim projekcie</th><th style="width:30%">Lekarstwo</th></tr></thead>
+  <tbody>
+    <tr><td>Primitive obsession</td><td><code>string vin</code>, <code>decimal kwota</code> bez waluty</td><td>obiekty wartości <code>Vin</code>, <code>Pieniadz</code></td></tr>
+    <tr><td>Switch na typie</td><td><code>switch (kodScenariusza)</code> w kilku miejscach</td><td>strategia (ADR-007)</td></tr>
+    <tr><td>God class</td><td>„PojazdService” na 2000 linii</td><td>handler na przypadek użycia</td></tr>
+    <tr><td>Logika w code-behind</td><td>obliczenia w <code>*.xaml.cs</code></td><td>ViewModel i domena</td></tr>
+    <tr><td>Anemiczny model</td><td>encje z samymi getterami, reguły w UI</td><td>zachowanie w <code>*.Zachowanie.cs</code></td></tr>
+    <tr><td>Magic numbers</td><td><code>* 0.031m</code> w kodzie</td><td><code>TabelaStawekAkcyzy</code> z nazwą i datą</td></tr>
+    <tr><td>Feature envy</td><td>ViewModel liczy zysk z pól encji</td><td><code>KalkulatorZysku</code> w domenie</td></tr>
+  </tbody>
+</table>
+
+<h2>Definition of Done</h2>
+<p>Funkcja jest skończona, gdy spełnia wszystkie punkty:</p>
+<table class="plain">
+  <tbody>
+    <tr><td style="width:6%">☐</td><td>działa zgodnie z opisem przypadku użycia, także w ścieżkach błędów i pustych stanach</td></tr>
+    <tr><td>☐</td><td>reguły biznesowe mają testy jednostkowe (domena) i co najmniej jeden test handlera</td></tr>
+    <tr><td>☐</td><td>build bez ostrzeżeń, testy i testy architektury zielone w CI</td></tr>
+    <tr><td>☐</td><td>walidacja pól, obsługa błędów i komunikaty po polsku</td></tr>
+    <tr><td>☐</td><td>widok w trybie jasnym i ciemnym, obsługa klawiaturą, brak zahardkodowanych kolorów</td></tr>
+    <tr><td>☐</td><td>uprawnienie przypisane do akcji, zmiana trafia do dziennika zmian</td></tr>
+    <tr><td>☐</td><td>wpis w <code>CHANGELOG.md</code>; ADR, jeśli zapadła decyzja architektoniczna</td></tr>
+    <tr><td>☐</td><td>Krystian potrafi wyjaśnić każdą linię: co robi i dlaczego tak (pytania kontrolne prowadzącego)</td></tr>
+  </tbody>
+</table>
+
+<h2>Lista kontrolna przeglądu kodu</h2>
+<ol>
+  <li>Czy zależności wskazują do środka? Czy domena lub aplikacja nie importuje EF Core, MAUI ani klienta HTTP?</li>
+  <li>Czy nazwy mówią, co robią, bez czytania implementacji?</li>
+  <li>Czy klasa i metoda mają jeden powód do zmiany?</li>
+  <li>Czy kwoty są w <code>Pieniadz</code>, a daty z <code>IZegar</code> (testowalność)?</li>
+  <li>Czy zapytania używają projekcji i <code>AsNoTracking</code>; czy nie ma N+1?</li>
+  <li>Czy każda operacja I/O jest asynchroniczna i przyjmuje <code>CancellationToken</code>?</li>
+  <li>Czy w logach nie ma danych osobowych ani sekretów?</li>
+  <li>Czy testy sprawdzają zachowanie, a nie szczegóły implementacji?</li>
+</ol>
+
+<h1 class="chapter"><span class="num">Rozdział 24</span>Strategia testów</h1>
+<p class="lead">Testy są siatką bezpieczeństwa, dzięki której można zmieniać kod bez strachu. Najwięcej jest szybkich testów domeny (podatki, koszty, zysk), mniej testów integracyjnych z prawdziwą bazą, a najmniej testów ręcznych przez interfejs.</p>
+
+<figure>
+<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="11">
+  <polygon points="230,20 290,20 330,80 190,80" fill="#DC2626" opacity="0.85"/>
+  <polygon points="190,84 330,84 375,150 145,150" fill="#D97706" opacity="0.85"/>
+  <polygon points="145,154 375,154 430,235 90,235" fill="#16A34A" opacity="0.85"/>
+  <g fill="#fff" font-weight="700" text-anchor="middle"><text x="260" y="58">Ręczne</text><text x="260" y="122">Integracyjne</text><text x="260" y="200">Jednostkowe</text></g>
+  <g font-size="10" fill="#1A1D23">
+    <text x="450" y="45" font-weight="700">Przepływy A–E przed każdym labem</text><text x="450" y="60" fill="#5F6673">scenariusze z rozdziału 6, tryb demo, oba motywy</text>
+    <text x="450" y="112" font-weight="700">Infrastructure.Tests (LocalDB)</text><text x="450" y="127" fill="#5F6673">repozytoria, interceptory, numerator, zapytania list,</text><text x="450" y="141" fill="#5F6673">adaptery API na nagranych odpowiedziach</text>
+    <text x="450" y="185" font-weight="700">Domain.Tests, Application.Tests, Architecture.Tests</text><text x="450" y="200" fill="#5F6673">scenariusze Z1–Z9 i S1–S5, kalkulatory, maszyna stanów,</text><text x="450" y="214" fill="#5F6673">obiekty wartości, handlery z NSubstitute, reguły warstw</text>
+  </g>
+</svg>
+<figcaption>Rys. 8. Piramida testów AutoHandel.</figcaption>
+</figure>
+
+<h2>Projekty testowe</h2>
+<table>
+  <thead><tr><th style="width:24%">Projekt</th><th style="width:44%">Co testuje</th><th>Narzędzia, cel</th></tr></thead>
+  <tbody>
+    <tr><td><code>Domain.Tests</code></td><td>obiekty wartości (Vin, Nip, Pieniadz), maszynę stanów, każdy scenariusz podatkowy na przykładach liczbowych, kalkulatory importu i zysku, rozliczenie komisu</td><td>xUnit, <code>[Theory]</code> z danymi; pokrycie domeny ≥ 90 %</td></tr>
+    <tr><td><code>Application.Tests</code></td><td>handlery poleceń i zapytań, dekoratory walidacji i autoryzacji</td><td>xUnit, NSubstitute (porty), AwesomeAssertions</td></tr>
+    <tr><td><code>Infrastructure.Tests</code></td><td>mapowanie EF, filtry archiwizacji (także przez wymagane nawigacje), audyt bez danych osobowych, numeracja równoległa, zapytania list z filtrami i sortowaniem; test liczby zapytań na każdą listę (brak N+1)</td><td>LocalDB odtwarzana ze skryptów <code>db/</code>; transakcja wycofywana po teście</td></tr>
+    <tr><td><code>Architecture.Tests</code></td><td>reguła zależności, nazewnictwo, brak EF Core w domenie</td><td>ArchUnitNET</td></tr>
+  </tbody>
+</table>
+<p>Od fazy 4 dochodzą dwa pomiary jakości samych testów i aplikacji: <b>testy mutacyjne</b> domeny (Stryker.NET celowo psuje kod, np. <code>&gt;</code> na <code>&gt;=</code>, i sprawdza, czy testy to wykryją; cel: wynik ≥ 80 % dla <code>Domain/Taxes</code> i kalkulatorów) oraz <b>test obciążeniowy</b> na 10 000 aut (czas otwarcia, filtrowania i sortowania listy, wynik w <code>docs/performance.md</code>).</p>
+
+<h2>Konwencja testu</h2>
+<p>Nazwa mówi, co jest sprawdzane i w jakich warunkach: <code>Metoda_Warunek_OczekiwanyWynik</code>. Treść ma trzy części: Arrange, Act, Assert. Jeden test sprawdza jedno zachowanie.</p>
+<pre>[<span class="t">Theory</span>]
+[<span class="t">InlineData</span>(1998, <span class="s">"benzyna"</span>, 20_000, 620)]     <span class="c">// do 2000 cm³: 3,1 %</span>
+[<span class="t">InlineData</span>(2998, <span class="s">"benzyna"</span>, 20_000, 3720)]    <span class="c">// powyżej 2000 cm³: 18,6 %</span>
+[<span class="t">InlineData</span>(0, <span class="s">"BEV"</span>, 20_000, 0)]             <span class="c">// auto elektryczne: zwolnione</span>
+<span class="k">public void</span> Akcyza_DlaPojemnosciINapedu_ZwracaPoprawnaKwote(<span class="k">int</span> cm3, <span class="k">string</span> naped, <span class="k">decimal</span> podstawa, <span class="k">decimal</span> oczekiwana)
+{
+    <span class="c">// Arrange</span>
+    <span class="k">var</span> tabela = TabelaStawekAkcyzy.Obowiazujaca(<span class="k">new</span> DateOnly(2026, 12, 10));
+    <span class="c">// Act</span>
+    <span class="k">var</span> akcyza = tabela.Oblicz(Pojemnosc.Cm3(cm3), Naped.Z(naped), Pieniadz.Pln(podstawa));
+    <span class="c">// Assert</span>
+    akcyza.Should().Be(Pieniadz.Pln(oczekiwana));
+}</pre>
+<div class="note warn"><span class="t">Uwaga do przykładu</span><p>Stawki akcyzy dla hybryd (HEV, PHEV) zależą od pojemności i daty, a preferencje wygasają w kolejnych latach. Dokładne wartości trafiają do <code>TabelaStawekAkcyzy</code> po sprawdzeniu aktualnej ustawy, a testy opisują je przykładami z komentarzem o podstawie prawnej.</p></div>
+
+<h2>Testy architektury</h2>
+<pre><span class="k">public sealed class</span> <span class="t">RegulaZaleznosci</span>
+{
+    <span class="k">static readonly</span> Architecture Arch = <span class="k">new</span> ArchLoader().LoadAssemblies(
+        <span class="k">typeof</span>(Pojazd).Assembly, <span class="k">typeof</span>(KupPojazdHandler).Assembly,
+        <span class="k">typeof</span>(AutoHandelDbContext).Assembly).Build();
+
+    [<span class="t">Fact</span>]
+    <span class="k">public void</span> Domena_NieZależyOdZadnejInnejWarstwy() =&gt;
+        Types().That().ResideInNamespace(<span class="s">"AutoHandel.Domain"</span>, <span class="k">true</span>)
+            .Should().NotDependOnAny(Types().That().ResideInNamespace(<span class="s">"AutoHandel.Application"</span>, <span class="k">true</span>)
+                .Or().ResideInNamespace(<span class="s">"AutoHandel.Infrastructure"</span>, <span class="k">true</span>)
+                .Or().ResideInNamespace(<span class="s">"Microsoft.EntityFrameworkCore"</span>, <span class="k">true</span>))
+            .Check(Arch);
+
+    [<span class="t">Fact</span>]
+    <span class="k">public void</span> Handlery_MajaSufiksHandler() =&gt;
+        Classes().That().ImplementInterface(<span class="k">typeof</span>(IObslugaPolecenia&lt;&gt;))
+            .Should().HaveNameEndingWith(<span class="s">"Handler"</span>).Check(Arch);
+}</pre>
+
+<h2>Testy ręczne przed każdym labem</h2>
+<p>Skrypt ręczny przechodzi przepływy A–E z rozdziału 6 na bazie demo: zakup z Niemiec od dealera (VAT-marża), import z Japonii (cło, akcyza, VAT importowy), komis, sprzedaż firmie z UE (WDT) i sprzedaż z zamianą. Każdy przepływ sprawdzany jest w trybie jasnym i ciemnym oraz tylko klawiaturą. Wynik zapisuje się w <code>docs/testy-reczne.md</code> z datą i wersją.</p>
+
+<h1 class="chapter"><span class="num">Rozdział 25</span>Repozytorium, Git i CI</h1>
+<p class="lead">Kod od pierwszego dnia jest w repozytorium GitHub z README, zrzutami ekranu i opisem scenariuszy podatkowych, bo projekt ma być wizytówką w portfolio. Każda zmiana przechodzi przez automatyczny build i testy.</p>
+
+<h2>Gałęzie i commity</h2>
+<ul>
+  <li><b>Trunk-based z chronionym <code>main</code> (ADR-023):</b> gałąź <code>main</code> zawsze się buduje i przyjmuje zmiany wyłącznie przez pull request z zielonym statusem <code>ci / build-test</code>. Jeden krok planu to jedna krótka gałąź (<code>feat/purchase-wizard</code>, <code>fix/nbp-weekend-rate</code>) i jeden PR, scalany przez <b>squash merge</b>, więc historia <code>main</code> to czytelna lista kroków. Bez <code>push --force</code> i przepisywania historii.</li>
+  <li><b>Conventional Commits:</b> <code>feat(zakup): kreator zakupu z importu</code>, <code>fix(nbp): kurs z ostatniego dnia roboczego</code>, <code>test(podatki): scenariusz Z5</code>, <code>docs(adr): ADR-007</code>.</li>
+  <li><b>Tagi labów:</b> <code>lab1</code> … <code>lab5</code> na commitach pokazywanych prowadzącemu, więc zawsze da się wrócić do wersji z danego labu; do każdego tagu GitHub Release z notatkami z <code>CHANGELOG.md</code>.</li>
+  <li><b>Dependabot</b> (od kroku P0.3) co tydzień proponuje aktualizacje pakietów NuGet i akcji GitHub; jego PR-y przechodzą to samo CI.</li>
+  <li><b>Wersje:</b> SemVer (<code>0.1.0</code> po labie 1, <code>0.5.0</code> po labie 5, <code>1.0.0</code> po etapie 10); <code>CHANGELOG.md</code> w formacie Keep a Changelog.</li>
+</ul>
+
+<h2>Potok CI (GitHub Actions)</h2>
+<pre><span class="c"># .github/workflows/ci.yml</span>
+<span class="k">name:</span> ci
+<span class="k">on:</span> [push, pull_request]
+<span class="k">permissions:</span> { contents: read }       <span class="c"># potok tylko czyta kod</span>
+<span class="k">concurrency:</span> { group: ci-${{ github.ref }}, cancel-in-progress: true }
+<span class="k">jobs:</span>
+  <span class="k">build-test:</span>
+    <span class="k">runs-on:</span> windows-latest          <span class="c"># MAUI Windows wymaga runnera Windows</span>
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> actions/checkout@v4
+      - <span class="k">uses:</span> actions/setup-dotnet@v4
+        <span class="k">with:</span> { global-json-file: global.json, cache: <span class="k">true</span> }
+      - <span class="k">run:</span> dotnet workload install maui-windows
+      - <span class="k">run:</span> dotnet restore -p:Configuration=Release
+      - <span class="k">run:</span> dotnet format --verify-no-changes --no-restore
+      - <span class="k">run:</span> dotnet build -c Release --no-restore
+      - <span class="k">run:</span> sqllocaldb start MSSQLLocalDB
+      - <span class="k">run:</span> dotnet test -c Release --no-build --collect:<span class="s">"XPlat Code Coverage"</span></pre>
+<p>Potok sprawdza formatowanie, buduje wszystko bez ostrzeżeń, uruchamia wszystkie testy (w tym integracyjne na LocalDB i testy architektury) i publikuje wyniki z pokryciem jako artefakt oraz podsumowanie w opisie uruchomienia. Od kroku P0.3 nowe uruchomienie na tej samej gałęzi przerywa poprzednie (<code>concurrency</code>), a pakiety NuGet są w pamięci podręcznej. Wydanie z tagu <code>v*</code> buduje paczkę MSIX podpisaną certyfikatem testowym i dołącza ją do GitHub Release.</p>
+
+<h2>Zawartość repozytorium</h2>
+<table class="plain">
+  <thead><tr><th style="width:30%">Plik / folder</th><th>Po co</th></tr></thead>
+  <tbody>
+    <tr><td><code>README.md</code></td><td>opis, zrzuty ekranu, uruchomienie w 5 krokach, architektura w skrócie, scenariusze podatkowe</td></tr>
+    <tr><td><code>docs/</code></td><td>ta dokumentacja, <code>adr/</code>, <code>PLAN-BUDOWY.md</code> (kroki z gotowymi poleceniami), <code>DECISIONS.md</code>, <code>NAMING.md</code>, <code>PYTANIA-KONTROLNE.md</code>, testy ręczne, diagramy</td></tr>
+    <tr><td><code>.claude/commands/</code></td><td>polecenia Claude Code: <code>/krok</code>, <code>/wyjasnij</code>, <code>/przeglad</code>, <code>/przepytaj</code></td></tr>
+    <tr><td><code>.github/</code></td><td><code>workflows/ci.yml</code>; od kroku P0.3 <code>dependabot.yml</code> i szablon pull requesta z Definition of Done</td></tr>
+    <tr><td><code>db/</code></td><td>numerowane skrypty SQL</td></tr>
+    <tr><td><code>src/</code>, <code>tests/</code></td><td>4 projekty produkcyjne i 4 testowe</td></tr>
+    <tr><td><code>Directory.Build.props</code>, <code>Directory.Packages.props</code></td><td>wspólne ustawienia i wersje pakietów</td></tr>
+    <tr><td><code>.editorconfig</code>, <code>.gitignore</code>, <code>global.json</code></td><td>styl, pliki pomijane, przypięta wersja SDK</td></tr>
+    <tr><td><code>CHANGELOG.md</code>, <code>LICENSE</code></td><td>historia wersji, licencja kodu</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">Uruchomienie na nowym komputerze</span><p>1) .NET 10 SDK i <code>dotnet workload install maui</code>, 2) SQL Server Express lub LocalDB, 3) skrypty <code>db/</code> w kolejności 001, 002, 101, 003, 4) zmienna <code>AUTOHANDEL_DB</code> z connection stringiem, 5) otwarcie <code>AutoHandel.sln</code> w Riderze i uruchomienie konfiguracji Windows.</p></div>

@@ -1,0 +1,218 @@
+<h1 class="chapter"><span class="num">Rozdział 13</span>Warstwa domeny</h1>
+<p class="lead">Domena to serce systemu: encje z zachowaniem, obiekty wartości, silnik podatkowy, kalkulatory i maszyna stanów auta. Nie ma żadnych zależności od bibliotek, więc testy domeny działają w milisekundach i nie potrzebują bazy.</p>
+
+<h2>Encje: scaffold plus zachowanie</h2>
+<p>Projekt jest database-first, tak jak na wykładzie: schemat powstaje w SQL, a klasy encji generuje <code>dotnet ef dbcontext scaffold</code>. Żeby encje trafiły do domeny bez zależności od EF, scaffold zapisuje je do projektu Domain jako czyste klasy <code>partial</code> (konfiguracja zostaje w Fluent API w DbContext w Infrastructure). Zachowanie dopisujemy w osobnych plikach <code>partial</code>, których ponowny scaffold nigdy nie nadpisuje.</p>
+<pre><span class="c"># db/scaffold.ps1 – uruchamiane po każdej zmianie schematu</span>
+dotnet ef dbcontext scaffold $env:AUTOHANDEL_DB Microsoft.EntityFrameworkCore.SqlServer `
+  --project src/AutoHandel.Infrastructure --startup-project src/AutoHandel.Infrastructure `
+  --output-dir ../AutoHandel.Domain/Encje --namespace AutoHandel.Domain.Encje `
+  --context-dir Persistence --context AutoHandelDbContext `
+  --context-namespace AutoHandel.Infrastructure.Persistence --no-onconfiguring --force</pre>
+<pre><span class="c">// Domain/Encje/Pojazd.Zachowanie.cs – plik pisany ręcznie, scaffold go nie dotyka</span>
+<span class="k">public partial class</span> <span class="t">Pojazd</span>
+{
+    <span class="k">public</span> StatusPojazdu StatusPojazdu => (StatusPojazdu)Status;
+
+    <span class="k">public</span> Wynik ZmienStatus(StatusPojazdu nowy, DateOnly dzis)
+    {
+        <span class="k">if</span> (!MaszynaStanowPojazdu.CzyDozwolone(StatusPojazdu, nowy))
+            <span class="k">return</span> Wynik.Blad(BledyPojazdu.NiedozwolonaZmianaStatusu(StatusPojazdu, nowy));
+        Status = (<span class="k">int</span>)nowy;
+        <span class="k">if</span> (nowy == StatusPojazdu.NaSprzedaz) DataWystawienia ??= dzis;
+        <span class="k">return</span> Wynik.Sukces();
+    }
+
+    <span class="k">public int</span> DniNaStanie(DateOnly dzis) => dzis.DayNumber - DataPrzyjecia.DayNumber;
+}</pre>
+<p>Właściwość <code>StatusPojazdu</code> jest ignorowana przez EF w metodzie <code>OnModelCreatingPartial</code>. Zmiana statusu jest możliwa tylko przez metodę <code>ZmienStatus</code> („mów, nie pytaj”), która pilnuje reguł.</p>
+
+<h2>Obiekty wartości</h2>
+<p>Obiekty wartości eliminują „obsesję na punkcie typów prostych”: kwota zawsze ma walutę, VIN zawsze jest poprawny, NIP zawsze ma właściwą sumę kontrolną. Są niezmienne i porównywane po wartości (<code>readonly record struct</code>).</p>
+<table>
+  <thead><tr><th style="width:18%">Typ</th><th style="width:42%">Odpowiedzialność</th><th>Reguły</th></tr></thead>
+  <tbody>
+    <tr><td><code>Pieniadz</code></td><td>kwota z walutą, działania, zaokrąglanie</td><td>decimal, zaokrąglanie bankierskie wyłączone (AwayFromZero do groszy), brak dodawania różnych walut</td></tr>
+    <tr><td><code>KursWaluty</code></td><td>kurs NBP z datą i numerem tabeli</td><td>przeliczenie <code>Pieniadz</code> na PLN, kurs dodatni</td></tr>
+    <tr><td><code>Vin</code></td><td>numer nadwozia</td><td>17 znaków, bez I, O, Q; cyfra kontrolna (pozycja 9) sprawdzana jako ostrzeżenie, bo w Europie nie jest obowiązkowa</td></tr>
+    <tr><td><code>Nip</code></td><td>numer podatkowy</td><td>10 cyfr, suma kontrolna z wagami 6, 5, 7, 2, 3, 4, 5, 6, 7</td></tr>
+    <tr><td><code>Pesel</code></td><td>identyfikator osoby (AML, umowy)</td><td>11 cyfr, suma kontrolna, data urodzenia</td></tr>
+    <tr><td><code>NumerVatUe</code></td><td>numer VAT-UE kontrahenta</td><td>prefiks kraju UE i format krajowy; ważność potwierdza VIES</td></tr>
+    <tr><td><code>Pojemnosc</code></td><td>pojemność silnika w cm³</td><td>wartość dodatnia, próg 2000 i 3500 cm³ dla akcyzy</td></tr>
+  </tbody>
+</table>
+<pre><span class="k">public readonly record struct</span> <span class="t">Pieniadz</span>(<span class="k">decimal</span> Kwota, <span class="k">string</span> Waluta)
+{
+    <span class="k">public static</span> Pieniadz Pln(<span class="k">decimal</span> kwota) => <span class="k">new</span>(kwota, <span class="s">"PLN"</span>);
+
+    <span class="k">public static</span> Pieniadz <span class="k">operator</span> +(Pieniadz a, Pieniadz b)
+    {
+        <span class="k">if</span> (a.Waluta != b.Waluta) <span class="k">throw new</span> WyjatekDomenowy(<span class="s">"Nie można dodać kwot w różnych walutach."</span>);
+        <span class="k">return</span> a <span class="k">with</span> { Kwota = a.Kwota + b.Kwota };
+    }
+
+    <span class="k">public</span> Pieniadz Procent(<span class="k">decimal</span> stawka) => <span class="k">this with</span> { Kwota = Grosze(Kwota * stawka) };
+    <span class="k">private static decimal</span> Grosze(<span class="k">decimal</span> x) => Math.Round(x, 2, MidpointRounding.AwayFromZero);
+}</pre>
+
+<h2>Maszyna stanów auta</h2>
+<p>Dozwolone przejścia statusu (rys. 2) są zapisane w jednym miejscu jako dane, a nie rozproszone w if-ach po ekranach. Próba niedozwolonego przejścia zwraca błąd biznesowy z opisem.</p>
+<pre><span class="k">public static class</span> <span class="t">MaszynaStanowPojazdu</span>
+{
+    <span class="k">private static readonly</span> Dictionary&lt;StatusPojazdu, StatusPojazdu[]&gt; Przejscia = <span class="k">new</span>()
+    {
+        [Okazja]         = [Kupione, Odpuszczona],
+        [Kupione]        = [WTransporcie, WPrzygotowaniu],
+        [WTransporcie]   = [WPrzygotowaniu],
+        [WPrzygotowaniu] = [NaSprzedaz],
+        [NaSprzedaz]     = [Zarezerwowane, Sprzedane, WPrzygotowaniu],
+        [Zarezerwowane]  = [NaSprzedaz, Sprzedane],
+        [Sprzedane]      = [], [Odpuszczona] = []
+    };
+    <span class="k">public static bool</span> CzyDozwolone(StatusPojazdu z, StatusPojazdu na) => Przejscia[z].Contains(na);
+}</pre>
+
+<h2>Silnik podatkowy: wzorzec strategii</h2>
+<p>Każdy scenariusz zakupu (Z1–Z9) i sprzedaży (S1–S5) to osobna klasa implementująca wspólny interfejs. <code>SilnikPodatkowy</code> nie zawiera instrukcji <code>switch</code>: dostaje kolekcję strategii przez konstruktor i wybiera tę o właściwym kodzie. Nowy scenariusz to nowa klasa, bez zmiany silnika (OCP), a każdą strategię testuje się osobno.</p>
+<pre><span class="k">public interface</span> <span class="t">IScenariuszZakupu</span>
+{
+    KodScenariusza Kod { <span class="k">get</span>; }
+    PodatkiZakupu Policz(DaneZakupu dane);               <span class="c">// cło, akcyza, PCC, VAT, terminy</span>
+    <span class="k">bool</span> PozwalaNaSprzedaz(KodScenariusza sprzedaz);       <span class="c">// np. marża nie pozwala na S3</span>
+}
+
+<span class="k">public sealed class</span> <span class="t">ZakupOdPrywatnegoZUe</span>(TabelaStawekAkcyzy stawki) : IScenariuszZakupu   <span class="c">// Z5</span>
+{
+    <span class="k">public</span> KodScenariusza Kod => KodScenariusza.Z5;
+
+    <span class="k">public</span> PodatkiZakupu Policz(DaneZakupu d)
+    {
+        <span class="k">var</span> akcyza = d.CzyZarejestrowanyWPolsce ? Pieniadz.Pln(0)
+                   : d.CenaPln.Procent(stawki.Stawka(d.Pojemnosc, d.Naped, d.DataWjazdu));
+        <span class="k">return new</span>(Akcyza: akcyza, TerminAkcyzy: d.DataWjazdu.AddDays(14),
+                   TerminRejestracji: d.DataWjazdu.AddDays(30), OdliczenieVat: <span class="k">false</span>);
+    }
+    <span class="k">public bool</span> PozwalaNaSprzedaz(KodScenariusza s) => s <span class="k">is</span> KodScenariusza.S2 <span class="k">or</span> KodScenariusza.S5;
+}</pre>
+<p>Stawki akcyzy i cła są w klasie <code>TabelaStawekAkcyzy</code> z datami obowiązywania (np. PHEV 2001–3500 cm³: 9,3% do 31.12.2027). Domyślny zestaw jest w kodzie i pokryty testami, a w Ustawieniach można dopisać nową stawkę z datą bez wydawania nowej wersji.</p>
+
+<h2>Kalkulatory domenowe</h2>
+<table>
+  <thead><tr><th style="width:22%">Klasa</th><th style="width:40%">Wejście</th><th>Wynik</th></tr></thead>
+  <tbody>
+    <tr><td><code>KalkulatorImportu</code></td><td>cena, waluta, kurs, fracht, ubezpieczenie, kraj, pojemność, napęd, dowód pochodzenia</td><td><code>KosztImportu</code>: wartość celna, cło, akcyza, VAT importowy, koszt pełny</td></tr>
+    <tr><td><code>KalkulatorZysku</code></td><td>zakup, koszty, podatki, cena sprzedaży, scenariusz sprzedaży, dni na stanie</td><td><code>RachunekZysku</code>: pozycje wykresu kaskadowego, VAT od marży, zysk, zysk na dzień, cena „na zero”</td></tr>
+    <tr><td><code>OcenaOkazji</code></td><td>przewidywany zysk, historia podobnych aut, czynniki ryzyka</td><td>ocena 0–100 i kolor</td></tr>
+    <tr><td><code>SugerowanaCena</code></td><td>sprzedaże podobnych aut (marka, model, rocznik ±2, przebieg ±30 tys.)</td><td>cena i przewidywany czas sprzedaży</td></tr>
+    <tr><td><code>RozliczenieKomisu</code></td><td>cena sprzedaży, kwota dla właściciela, prowizja, koszty</td><td>kwota do wypłaty, zysk firmy, VAT od marży</td></tr>
+    <tr><td><code>RegulyAlertow</code></td><td>auto, terminy, koszty, data dzisiejsza</td><td>lista alertów z priorytetem</td></tr>
+  </tbody>
+</table>
+
+<h2>Błędy biznesowe: wzorzec Wynik</h2>
+<p>Błąd biznesowy (np. „WDT niedozwolone dla auta kupionego na marży”) jest przewidywalnym wynikiem, a nie awarią. Metody domeny zwracają <code>Wynik</code> lub <code>Wynik&lt;T&gt;</code> z listą <code>Blad</code> (kod i komunikat). Wyjątki są zarezerwowane dla naruszeń niezmienników, które oznaczają błąd programisty, oraz dla awarii infrastruktury.</p>
+<pre><span class="k">public sealed record</span> <span class="t">Blad</span>(<span class="k">string</span> Kod, <span class="k">string</span> Komunikat);
+
+<span class="k">public class</span> <span class="t">Wynik</span>
+{
+    <span class="k">public bool</span> CzySukces { <span class="k">get</span>; }
+    <span class="k">public</span> IReadOnlyList&lt;Blad&gt; Bledy { <span class="k">get</span>; }
+    <span class="k">public static</span> Wynik Sukces() => <span class="k">new</span>(<span class="k">true</span>, []);
+    <span class="k">public static</span> Wynik Blad(Blad blad) => <span class="k">new</span>(<span class="k">false</span>, [blad]);
+}</pre>
+
+<h1 class="chapter"><span class="num">Rozdział 14</span>Warstwa aplikacji</h1>
+<p class="lead">Warstwa aplikacji opisuje, co system robi: każdy przypadek użycia (kup pojazd, dodaj koszt, wystaw dokument sprzedaży) to osobna klasa. Warstwa koordynuje domenę i porty, ale sama nie zawiera reguł biznesowych ani kodu technicznego.</p>
+
+<h2>Polecenia i zapytania (CQRS-lite)</h2>
+<p>Przypadki użycia dzielą się na <b>polecenia</b>, które zmieniają stan i zwracają <code>Wynik</code>, oraz <b>zapytania</b>, które tylko czytają i zwracają modele <code>ForView</code>. To ta sama baza i ten sam DbContext, ale osobne ścieżki kodu: zapis przez repozytoria i domenę, odczyt przez zoptymalizowane projekcje LINQ. Zamiast biblioteki MediatR (od 2025 roku wymaga klucza licencyjnego) używamy dwóch prostych interfejsów.</p>
+<pre><span class="k">public interface</span> <span class="t">IObslugaPolecenia</span>&lt;<span class="k">in</span> TPolecenie, TWynik&gt;
+{
+    Task&lt;TWynik&gt; ObsluzAsync(TPolecenie polecenie, CancellationToken ct);
+}
+<span class="k">public interface</span> <span class="t">IObslugaZapytania</span>&lt;<span class="k">in</span> TZapytanie, TWynik&gt;
+{
+    Task&lt;TWynik&gt; ObsluzAsync(TZapytanie zapytanie, CancellationToken ct);
+}</pre>
+
+<h2>Przykład: przypadek użycia „Kup pojazd”</h2>
+<pre><span class="k">public sealed record</span> <span class="t">KupPojazdPolecenie</span>(<span class="k">int</span> IdPojazdu, <span class="k">int</span> IdSprzedajacego, <span class="k">int</span> IdZrodla, <span class="k">string</span> KodKraju,
+    KodScenariusza Scenariusz, <span class="k">decimal</span> Cena, <span class="k">string</span> Waluta, DateOnly DataZakupu, DateOnly? DataWjazdu);
+
+<span class="k">public sealed class</span> <span class="t">KupPojazdHandler</span>(
+    IPojazdRepozytorium pojazdy, IZakupRepozytorium zakupy, IKursyWalut kursy,
+    SilnikPodatkowy silnik, INumerator numerator, IJednostkaPracy uow, IZegar zegar)
+    : IObslugaPolecenia&lt;KupPojazdPolecenie, Wynik&lt;<span class="k">int</span>&gt;&gt;
+{
+    <span class="k">public async</span> Task&lt;Wynik&lt;<span class="k">int</span>&gt;&gt; ObsluzAsync(KupPojazdPolecenie p, CancellationToken ct)
+    {
+        <span class="k">var</span> pojazd = <span class="k">await</span> pojazdy.PobierzAsync(p.IdPojazdu, ct);
+        <span class="k">var</span> kurs   = <span class="k">await</span> kursy.KursSredniAsync(p.Waluta, p.DataZakupu, ct);
+        <span class="k">var</span> podatki = silnik.PoliczZakup(p.Scenariusz, DaneZakupu.Z(pojazd, p, kurs));
+
+        <span class="k">var</span> zmiana = pojazd.ZmienStatus(StatusPojazdu.Kupione, zegar.Dzis);
+        <span class="k">if</span> (!zmiana.CzySukces) <span class="k">return</span> zmiana.Bledy;
+
+        <span class="k">var</span> zakup = Zakup.Utworz(pojazd, p, kurs, podatki, <span class="k">await</span> numerator.NastepnyAsync(TypDokumentu.ZK, ct));
+        zakupy.Dodaj(zakup);
+        <span class="k">await</span> uow.ZapiszAsync(ct);                      <span class="c">// jedna transakcja: zakup, status, numer</span>
+        <span class="k">return</span> zakup.IdZakupu;
+    }
+}</pre>
+<p>Handler nie wie, czy kurs pochodzi z NBP, czy z atrapy w teście, ani czy zapis idzie do SQL Server. Walidacja danych wejściowych (np. cena dodatnia, data zakupu nie z przyszłości) jest w osobnej klasie <code>KupPojazdWalidator</code> z FluentValidation i uruchamia się w dekoratorze, zanim handler zacznie pracę.</p>
+
+<h2>Dekoratory: przekroje bez powtarzania kodu</h2>
+<p>Logowanie, walidacja, uprawnienia i transakcje dotyczą każdego polecenia. Zamiast kopiować ten kod do 60 handlerów, każdy handler jest owinięty dekoratorami (wzorzec Dekorator), rejestrowanymi w DI:</p>
+<ol>
+  <li><b>LogowanieDekorator</b>: czas trwania, nazwa polecenia, wynik; błąd z kodem zgłoszenia.</li>
+  <li><b>AutoryzacjaDekorator</b>: sprawdza, czy bieżący użytkownik ma uprawnienie przypisane do polecenia.</li>
+  <li><b>WalidacjaDekorator</b>: uruchamia walidatory FluentValidation i zwraca błędy pól bez wywołania handlera.</li>
+  <li><b>Handler</b>: właściwa praca.</li>
+</ol>
+
+<h2>Porty (interfejsy) warstwy aplikacji</h2>
+<table>
+  <thead><tr><th style="width:27%">Port</th><th style="width:43%">Odpowiedzialność</th><th>Implementacja (Infrastructure)</th></tr></thead>
+  <tbody>
+    <tr><td><code>IJednostkaPracy</code></td><td>zapis wszystkich zmian w jednej transakcji</td><td>AutoHandelDbContext</td></tr>
+    <tr><td><code>IPojazdRepozytorium</code> i inne</td><td>pobieranie i dodawanie encji do zapisu</td><td>repozytoria EF Core</td></tr>
+    <tr><td><code>IZapytaniaListy&lt;T&gt;</code></td><td>listy z wyszukiwaniem, filtrami, sortowaniem, stronicowaniem</td><td>projekcje LINQ do ForView</td></tr>
+    <tr><td><code>INumerator</code></td><td>kolejny numer dokumentu bez dziur</td><td>tabela liczników z blokadą w transakcji</td></tr>
+    <tr><td><code>IKursyWalut</code></td><td>kurs średni NBP na dzień, z cofaniem do ostatniego dnia roboczego</td><td>NbpKursyWalut (HTTP, cache)</td></tr>
+    <tr><td><code>IRejestrFirm</code></td><td>dane firmy po NIP</td><td>GusRejestrFirm (SOAP)</td></tr>
+    <tr><td><code>IBialaLista</code>, <code>IWeryfikacjaVatUe</code></td><td>sprawdzenie rachunku i numeru VAT-UE</td><td>BialaListaMf, ViesKlient</td></tr>
+    <tr><td><code>IDekoderVin</code></td><td>dane auta z VIN</td><td>NhtsaDekoderVin</td></tr>
+    <tr><td><code>IGeneratorDokumentow</code></td><td>PDF oferty, faktury, umowy, raportu</td><td>QuestPDF</td></tr>
+    <tr><td><code>IEksportArkuszy</code></td><td>eksport i import Excela</td><td>ClosedXML</td></tr>
+    <tr><td><code>IWysylkaEmail</code></td><td>wysyłka wiadomości z załącznikiem</td><td>MailKit</td></tr>
+    <tr><td><code>IKsef</code></td><td>XML FA(3), walidacja, wysyłka testowa</td><td>GeneratorFa3Xml, KSeF.Client</td></tr>
+    <tr><td><code>IMagazynPlikow</code></td><td>zdjęcia i załączniki, miniatury</td><td>system plików + SkiaSharp</td></tr>
+    <tr><td><code>IBiezacyUzytkownik</code>, <code>IHaslo</code></td><td>kto jest zalogowany, haszowanie haseł</td><td>sesja aplikacji, PBKDF2</td></tr>
+    <tr><td><code>IZegar</code></td><td>bieżąca data i czas</td><td>ZegarSystemowy (w testach stała data)</td></tr>
+  </tbody>
+</table>
+
+<h2>Odczyt: uniwersalne zapytania list</h2>
+<p>Wymaganie „filtrowanie i sortowanie we wszystkich tabelach” spełnia jeden mechanizm. Każda lista przyjmuje <code>KryteriaListy</code> (szukany tekst, filtry, kolumna i kierunek sortowania, strona, rozmiar) i zwraca <code>StronaWynikow&lt;TForView&gt;</code>. Infrastruktura tłumaczy kryteria na <code>Where</code>, <code>OrderBy</code>, <code>Skip</code> i <code>Take</code> nad zapytaniem z projekcją do ForView, więc SQL pobiera tylko potrzebne kolumny i wiersze.</p>
+<pre><span class="k">public sealed record</span> <span class="t">KryteriaListy</span>(<span class="k">string</span>? Szukaj, <span class="k">string</span>? SortujPo, <span class="k">bool</span> Malejaco,
+    <span class="k">int</span> Strona = 1, <span class="k">int</span> Rozmiar = 50, IReadOnlyDictionary&lt;<span class="k">string</span>, <span class="k">string</span>&gt;? Filtry = <span class="k">null</span>);
+
+<span class="k">public sealed record</span> <span class="t">PojazdForView</span>(<span class="k">int</span> IdPojazdu, <span class="k">string</span> Marka, <span class="k">string</span> Model, <span class="k">int</span> Rocznik,
+    <span class="k">int</span> Przebieg, <span class="k">string</span> Status, <span class="k">string</span> Lokalizacja, <span class="k">decimal</span> KosztDotychczasowy,
+    <span class="k">decimal</span>? CenaWystawienia, <span class="k">int</span> DniNaStanie, <span class="k">string</span>? MiniaturaSciezka);</pre>
+
+<h2>Katalog przypadków użycia</h2>
+<table>
+  <thead><tr><th style="width:16%">Moduł</th><th style="width:52%">Polecenia</th><th>Zapytania</th></tr></thead>
+  <tbody>
+    <tr><td>Okazje</td><td>DodajOkazje, KupOkazje, OdpuscOkazje</td><td>PoliczOkazje, PorownajOkazje, ListaOkazji</td></tr>
+    <tr><td>Pojazdy</td><td>DodajPojazd, EdytujPojazd, ZmienStatus, ZmienCene, PrzesunPojazd, DodajZdjecie</td><td>ListaPojazdow, KartaPojazdu, OsCzasuPojazdu, SugerowanaCena</td></tr>
+    <tr><td>Zakupy</td><td>KupPojazd, PrzyjmijWKomis, ZapiszDowodPochodzenia</td><td>ListaZakupow, TerminyPodatkowe</td></tr>
+    <tr><td>Koszty i warsztat</td><td>DodajKoszt, PodzielKosztNaAuta, DodajZadanie, ZamknijZadanie</td><td>KosztyPojazdu, TablicaWarsztatu</td></tr>
+    <tr><td>Sprzedaż</td><td>WystawDokumentSprzedazy, WystawKorekte, SprzedajZZamiana, Zarezerwuj</td><td>ListaDokumentow, PodgladRachunkuZysku, XmlFa3</td></tr>
+    <tr><td>Klienci</td><td>DodajKlienta, PobierzDaneZGus, ZapiszZapytanie, ZanonimizujKlienta</td><td>ListaKlientow, KartaKlienta, DopasowaneAuta</td></tr>
+    <tr><td>Finanse</td><td>ZarejestrujPlatnosc, OperacjaKasowa, DodajKosztStaly, UstawCel</td><td>Rozrachunki, RaportKasowy, ZestawienieVat</td></tr>
+    <tr><td>Analizy</td><td>–</td><td>Kokpit, Rentownosc, WiekStanu, RaportMiesieczny, RankingZrodel, LejekOkazji</td></tr>
+    <tr><td>Administracja</td><td>DodajUzytkownika, NadajRole, WykonajKopie, PrzywrocKopie</td><td>DziennikZmian, ListaUzytkownikow</td></tr>
+  </tbody>
+</table>

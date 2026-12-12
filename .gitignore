@@ -489,3 +489,6 @@ $RECYCLE.BIN/
 !.env.example
 _do_usuniecia/
 /AutoHandel-dokumentacja.pdf
+
+# Specification PDF build output
+docs/spec/out/

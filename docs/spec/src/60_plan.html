@@ -1,0 +1,224 @@
+<h1 class="chapter"><span class="num">Rozdział 26</span>Stos technologiczny</h1>
+<p class="lead">Każda biblioteka została wybrana pod kątem całego projektu, nie tylko labów: aktywny rozwój, zgodność z .NET 10, licencja darmowa dla studenta i małej firmy oraz brak dublowania funkcji. Wersje są przypięte centralnie w <code>Directory.Packages.props</code>.</p>
+
+<table>
+  <thead><tr><th style="width:24%">Składnik</th><th style="width:14%">Wersja</th><th style="width:20%">Warstwa</th><th style="width:22%">Do czego</th><th>Licencja</th></tr></thead>
+  <tbody>
+    <tr><td>.NET SDK, C#</td><td>10 LTS, C# 14</td><td>wszystkie</td><td>platforma, wsparcie do 14.11.2028</td><td>MIT</td></tr>
+    <tr><td>.NET MAUI (Windows)</td><td>10</td><td>Prezentacja</td><td>interfejs desktopowy</td><td>MIT</td></tr>
+    <tr><td>EF Core + SqlServer</td><td>10</td><td>Infrastruktura</td><td>ORM, scaffold, LINQ</td><td>MIT</td></tr>
+    <tr><td>SQL Server Express / LocalDB</td><td>2022</td><td>baza</td><td>baza produkcyjna i testowa</td><td>darmowa</td></tr>
+    <tr><td>CommunityToolkit.Maui</td><td>16.x</td><td>Prezentacja</td><td>popupy, powiadomienia, konwertery</td><td>MIT</td></tr>
+    <tr><td>CommunityToolkit.Mvvm</td><td>8.x</td><td>Prezentacja</td><td>generatory VM, Messenger (po labach)</td><td>MIT</td></tr>
+    <tr><td>Syncfusion .NET MAUI</td><td>35.x</td><td>Prezentacja</td><td>siatka, wykresy, kalendarz</td><td>Community</td></tr>
+    <tr><td>LiveCharts2</td><td>2.2</td><td>Prezentacja</td><td>zapasowe wykresy</td><td>MIT</td></tr>
+    <tr><td>FluentValidation</td><td>12.x</td><td>Aplikacja</td><td>walidacja poleceń</td><td>Apache-2.0</td></tr>
+    <tr><td>Microsoft.Extensions.Http.Resilience</td><td>10</td><td>Infrastruktura</td><td>ponawianie, wyłącznik obwodu</td><td>MIT</td></tr>
+    <tr><td>KSeF.Client (MF)</td><td>aktualna</td><td>Infrastruktura</td><td>oficjalny klient KSeF 2.0</td><td>MIT</td></tr>
+    <tr><td>QuestPDF</td><td>2025.x</td><td>Infrastruktura</td><td>oferta, faktura, umowa, raporty</td><td>Community</td></tr>
+    <tr><td>ClosedXML</td><td>0.105+</td><td>Infrastruktura</td><td>eksport i import Excela</td><td>MIT</td></tr>
+    <tr><td>MailKit</td><td>4.x</td><td>Infrastruktura</td><td>wysyłka maili SMTP</td><td>MIT</td></tr>
+    <tr><td>QRCoder</td><td>1.x</td><td>Infrastruktura</td><td>kod QR na fakturze (KSeF)</td><td>MIT</td></tr>
+    <tr><td>SkiaSharp</td><td>3.x</td><td>Infrastruktura</td><td>miniatury i kompresja zdjęć</td><td>MIT</td></tr>
+    <tr><td>Serilog</td><td>4.x</td><td>Infrastruktura</td><td>logi strukturalne do pliku</td><td>Apache-2.0</td></tr>
+    <tr><td>xUnit, NSubstitute, AwesomeAssertions</td><td>aktualne</td><td>testy</td><td>testy jednostkowe i integracyjne</td><td>Apache-2.0 / BSD</td></tr>
+    <tr><td>TngTech.ArchUnitNET.xUnit</td><td>0.13.x</td><td>testy</td><td>testy architektury</td><td>Apache-2.0</td></tr>
+  </tbody>
+</table>
+<p class="caption">Numery wersji to linie główne na grudzień 2026; dokładne wersje są przypięte w repozytorium.</p>
+
+<h2>Odrzucone i dlaczego</h2>
+<table class="plain">
+  <thead><tr><th style="width:26%">Kandydat</th><th>Powód</th></tr></thead>
+  <tbody>
+    <tr><td>DevExpress .NET MAUI</td><td>kontrolki tylko na Androida i iOS, brak Windows</td></tr>
+    <tr><td>UraniumUI</td><td>styl Material Design, niespójny z Fluent (Windows 11)</td></tr>
+    <tr><td>AutoMapper, MediatR</td><td>licencje komercyjne w nowych wersjach; ręczne projekcje i własny dyspozytor są prostsze i czytelniejsze</td></tr>
+    <tr><td>FluentAssertions 8</td><td>licencja komercyjna; AwesomeAssertions to otwarta kontynuacja z tym samym API</td></tr>
+    <tr><td>NetArchTest</td><td>nierozwijany od 2021 r.</td></tr>
+    <tr><td>.NET 11</td><td>wersja STS bez dłuższego wsparcia niż .NET 10 LTS; część bibliotek jeszcze na net10</td></tr>
+    <tr><td>WPF</td><td>zajęcia prowadzone w MAUI; wzorce MVVM są wspólne, więc wiedza z sylabusa przenosi się wprost</td></tr>
+  </tbody>
+</table>
+
+<h2>Narzędzia</h2>
+<p>JetBrains Rider (kod, debugowanie, testy, refaktoryzacja), DataGrip (projekt bazy, skrypty, podgląd danych), Git i GitHub (repozytorium, CI, wydania), <code>dotnet-ef</code> (scaffold), Windows Terminal. Visual Studio i SSMS nie są potrzebne.</p>
+
+<h1 class="chapter"><span class="num">Rozdział 27</span>Plan budowy</h1>
+<p class="lead">Aplikację budujemy od pierwszego dnia jak docelową. Faza 0 położyła fundament wszystkich warstw i została zaliczona na laboratorium 1. Od wersji 1.1 dokumentu fazy 1–4 odpowiadają dokładnie laboratoriom 2–5 i obejmują <b>wszystkie 33 tabele</b>, a fazy 6–10 rozbudowują system do wersji 1.0 i materiału na pracę inżynierską. Szczegółowe kroki z gotowymi poleceniami dla Claude Code, kryteriami „Gotowe, gdy” i pytaniami na lab zawiera plik <code>docs/PLAN-BUDOWY.md</code> (wersja 2).</p>
+
+<figure>
+<svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="9.5">
+  <line x1="20" y1="100" x2="740" y2="100" stroke="#CBD5E1" stroke-width="3"/>
+  <g font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="20" y="78" width="56" height="44" rx="6" fill="#16A34A"/><text x="48" y="104">F0 ✓</text>
+    <rect x="84" y="78" width="40" height="44" rx="6" fill="#0F172A"/><text x="104" y="104">P0</text>
+    <rect x="132" y="78" width="62" height="44" rx="6" fill="#1E3A8A"/><text x="163" y="104">F1</text>
+    <rect x="202" y="78" width="62" height="44" rx="6" fill="#1E3A8A"/><text x="233" y="104">F2</text>
+    <rect x="272" y="78" width="62" height="44" rx="6" fill="#1E3A8A"/><text x="303" y="104">F3</text>
+    <rect x="342" y="78" width="62" height="44" rx="6" fill="#1E3A8A"/><text x="373" y="104">F4</text>
+    <rect x="424" y="78" width="56" height="44" rx="6" fill="#2563EB"/><text x="452" y="104">F6</text>
+    <rect x="488" y="78" width="56" height="44" rx="6" fill="#2563EB"/><text x="516" y="104">F7</text>
+    <rect x="552" y="78" width="56" height="44" rx="6" fill="#2563EB"/><text x="580" y="104">F8</text>
+    <rect x="616" y="78" width="56" height="44" rx="6" fill="#2563EB"/><text x="644" y="104">F9</text>
+    <rect x="680" y="78" width="60" height="44" rx="6" fill="#16A34A" fill-opacity="0.55"/><text x="710" y="104">F10 1.0</text>
+  </g>
+  <g font-size="8" fill="#334155" text-anchor="middle">
+    <text x="48" y="138">fundament,</text><text x="48" y="148">baza 33 tabel</text>
+    <text x="104" y="138">porządek</text><text x="104" y="148">repo</text>
+    <text x="163" y="138">listy</text><text x="163" y="148">9 tabel bez FK</text>
+    <text x="233" y="138">formularze bez FK,</text><text x="233" y="148">listy 24 z FK</text>
+    <text x="303" y="138">FK w modalach,</text><text x="303" y="148">widoki biznesowe</text>
+    <text x="373" y="138">dodatki,</text><text x="373" y="148">wersja 0.5.0</text>
+    <text x="452" y="138">klient</text><text x="516" y="138">finanse</text><text x="580" y="138">firma,</text><text x="580" y="148">bezpiecz.</text><text x="644" y="138">rynek,</text><text x="644" y="148">integracje</text><text x="710" y="138">produkt</text>
+  </g>
+  <g font-size="8.5" font-weight="700" fill="#D97706" text-anchor="middle">
+    <path d="M76 70V40" stroke="#D97706" stroke-dasharray="3 2"/><text x="76" y="34">lab1 ✓</text>
+    <path d="M194 70V40" stroke="#D97706" stroke-dasharray="3 2"/><text x="194" y="34">lab2</text>
+    <path d="M264 70V40" stroke="#D97706" stroke-dasharray="3 2"/><text x="264" y="34">lab3</text>
+    <path d="M334 70V40" stroke="#D97706" stroke-dasharray="3 2"/><text x="334" y="34">lab4</text>
+    <path d="M404 70V40" stroke="#D97706" stroke-dasharray="3 2"/><text x="404" y="34">lab5</text>
+  </g>
+  <text x="20" y="190" fill="#16A34A" font-weight="700" font-size="9">■ Zrobione</text>
+  <text x="110" y="190" fill="#1E3A8A" font-weight="700" font-size="9">■ Laboratoria: wszystkie 33 tabele</text>
+  <text x="330" y="190" fill="#2563EB" font-weight="700" font-size="9">■ Rozbudowa po labach</text>
+  <text x="500" y="190" fill="#D97706" font-weight="700" font-size="9">┆ bramka labu (tag w Git, GitHub Release)</text>
+</svg>
+<figcaption>Rys. 9. Mapa drogowa faz z bramkami laboratoriów (wersja 1.1). Daty labów 2–5 nie są jeszcze znane, więc oś pokazuje kolejność, nie kalendarz. Dawną fazę 5 (kokpit i analityka) rozłożono na fazy 1, 3 i 4.</figcaption>
+</figure>
+
+<h2>Jak pracujemy w każdym kroku</h2>
+<ol>
+  <li>Gałąź na krok (<code>feat/…</code>, <code>fix/…</code>), w Claude Code polecenie <code>/krok &lt;numer&gt;</code>; przy większym kroku najpierw plan.</li>
+  <li>Każdy diff czytany przed akceptacją; niejasne miejsca od razu przez <code>/wyjasnij</code>.</li>
+  <li>Build bez ostrzeżeń, wszystkie testy (także architektury), uruchomienie aplikacji, kryteria „Gotowe, gdy”.</li>
+  <li><b>Zrozumienie:</b> opowiedzenie każdego nowego pliku na głos w minutę, potem <code>/przepytaj</code> na pytaniach z <code>docs/PYTANIA-KONTROLNE.md</code>.</li>
+  <li>Pull request do chronionego <code>main</code>, zielone CI, squash merge (ADR-023); po pokazaniu etapu tag <code>labN</code>.</li>
+</ol>
+<div class="note"><span class="t">Kroki [R]: pierwszy egzemplarz piszę sam</span><p>Pierwsza lista (marki), pierwszy formularz, pierwsze okno modalne wyboru i pierwszy raport powstają ręcznie, według wzoru z wykładu (<code>KolekcjaViewModel</code>, <code>ObiektViewModel</code>, <code>TowarForView</code>). Claude Code w tych krokach tylko tłumaczy i recenzuje. Dopiero z działającego, zrozumianego egzemplarza wydzielamy silnik dla pozostałych tabel. Na tych plikach prowadzący sprawdzi rozumienie kodu.</p></div>
+
+<h2>Faza 0: fundament (laboratorium 1, zaliczone)</h2>
+<table class="plain">
+  <tbody>
+    <tr><td style="width:6%">☑</td><td>SQL Server 2025 Developer (zgodność z Express), baza <code>AutoHandel</code>: 33 tabele, 46 kluczy obcych, skrypty <code>001_schema</code>, <code>002_reference_data</code>, <code>101_widen_exchange_rates</code>, <code>003_demo_data</code></td></tr>
+    <tr><td>☑</td><td>repozytorium GitHub, <code>AutoHandel.sln</code>, 4 projekty i 4 projekty testowe, <code>Directory.Build.props</code>, <code>Directory.Packages.props</code>, <code>.editorconfig</code>, <code>global.json</code></td></tr>
+    <tr><td>☑</td><td>scaffold 33 encji do <code>Domain/Entities</code> i kontekstu do <code>Infrastructure/Persistence</code></td></tr>
+    <tr><td>☑</td><td>Shell z menu wszystkich modułów i stronami zastępczymi; system projektowy (tokeny, style, tryb jasny i ciemny)</td></tr>
+    <tr><td>☑</td><td>fundamenty kodu: <code>ViewModelBase</code>, <code>RelayCommand</code>, <code>AsyncRelayCommand</code>, <code>Result</code>/<code>Error</code>, <code>IClock</code>, dyspozytor z dekoratorami (logowanie, autoryzacja, walidacja), <code>IUnitOfWork</code>, interceptory, Serilog, globalna obsługa błędów</td></tr>
+    <tr><td>☑</td><td>testy jednostkowe, integracyjne i architektury, CI na GitHub Actions, README, CHANGELOG, ADR 001–016, tag <code>lab1</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Etap P0: porządek przed laboratorium 2</h2>
+<p>Scalenie oczekujących gałęzi przez pull requesty i włączenie ochrony <code>main</code>; menu uzupełnione o oddziały, ustawienia firmy i dziennik zmian; CI z <code>concurrency</code>, pamięcią podręczną pakietów, podsumowaniem testów, Dependabotem i szablonem PR; uczciwe README (co gotowe, co planowane). Około jednego dnia pracy.</p>
+
+<h2>Fazy 1–4: laboratoria 2–5</h2>
+<table>
+  <thead><tr><th style="width:17%">Faza</th><th style="width:50%">Zakres</th><th>Wynik i bramka</th></tr></thead>
+  <tbody>
+    <tr><td>F1 Listy</td><td>[R] lista marek według wykładu; silnik list <code>CollectionViewModel&lt;T&gt;</code> z <code>TableDescriptor</code>: filtr, sortowanie po kolumnach z białej listy, stronicowanie w SQL, stany pusty/ładowanie/błąd; listy 9 tabel bez FK; pierwszy kokpit KPI; panel diagnostyczny SQL w trybie Debug</td><td>lab 2: wymaganie 3 (5 pkt) i filtrowanie/sortowanie od razu we wszystkich listach</td></tr>
+    <tr><td>F2 Formularze i listy z FK</td><td>archiwizacja i nazwane filtry (ADR-019), audyt bez danych osobowych (ADR-017), nawigacja i <code>IModalService</code> (ADR-020); [R] formularz marki; silnik formularzy <code>ItemViewModel&lt;T&gt;</code> z błędami <code>Result</code> pod polami (ADR-022); obiekty wartości (<code>Nip</code>, <code>Pesel</code>, <code>Vin</code>, <code>Money</code>); szyfrowanie PESEL (ADR-018); formularze 9 tabel bez FK z kontrolą współbieżności (<code>RowVersion</code>); listy wszystkich 24 tabel z FK z projekcją LINQ i testem liczby zapytań</td><td>lab 3: wymagania 4 (5 pkt) i 5 (6 pkt)</td></tr>
+    <tr><td>F3 FK w modalach i logika</td><td>[R] okno <code>SelectCustomerModal</code>; generyczne okno wyboru i pickery dla wszystkich powiązań; maszyna stanów pojazdu i <code>Vehicle.Behavior.cs</code>; formularze 23 tabel z FK (<code>PriceHistory</code> przez akcję „Zmień cenę”); prosty zakup i sprzedaż z bezpieczną numeracją dokumentów; cztery widoki biznesowe: rentowność aut, wiek stanu i zamrożony kapitał, ranking źródeł i krajów, kalkulator importu</td><td>lab 4: wymagania 6 (8 pkt) i 7 (12 pkt)</td></tr>
+    <tr><td>F4 Dodatki i jakość</td><td>dopracowanie filtrów (zapamiętane ustawienia, filtr zakresów, skróty klawiaturowe); dodatki: kursy NBP przez REST z polityką odporności, dokumenty PDF (QuestPDF), eksport do Excela (ClosedXML), wykresy; zapas: XML faktury KSeF FA(3) walidowany schematem XSD, podgląd dziennika zmian, dekoder VIN, VIES i GUS po NIP; test obciążeniowy na 10 000 aut, testy mutacyjne domeny</td><td>lab 5: wymagania 8 (4 pkt) i 9 (12 pkt), tag <code>lab5</code>, wersja 0.5.0 z GitHub Release</td></tr>
+  </tbody>
+</table>
+
+<h2>Fazy 6–10: po laboratoriach</h2>
+<table>
+  <thead><tr><th style="width:17%">Faza</th><th style="width:60%">Zakres</th><th>Wersja</th></tr></thead>
+  <tbody>
+    <tr><td>F6 Klient i obsługa</td><td>rezerwacje z zaliczką i wygaśnięciem, jazdy próbne, kalendarz, dopasowanie aut do zapytań klientów, zamiana, reklamacje, powiadomienia e-mail</td><td>0.6.0</td></tr>
+    <tr><td>F7 Finanse</td><td>rozrachunki i płatności, kasa KP/KW, koszty stałe z rozkładem na auta, cele sprzedażowe, zestawienie VAT, eksport dla księgowej</td><td>0.7.0</td></tr>
+    <tr><td>F8 Firma i bezpieczeństwo</td><td>logowanie (PBKDF2), role i uprawnienia na akcję w dekoratorze autoryzacji, RODO (eksport danych klienta, anonimizacja), kopie zapasowe, etapy rejestracji</td><td>0.8.0</td></tr>
+    <tr><td>F9 Rynek i integracje</td><td>biała lista VAT, KSeF testowy (KSeF.Client), import z Excela, strona www z ofertą</td><td>0.9.0</td></tr>
+    <tr><td>F10 Produkt 1.0</td><td>tryb demo, instalator MSIX, dopracowanie UX i dostępności, kontrola wersji schematu bazy przy starcie, README i zrzuty do portfolio</td><td>1.0.0</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">Ścieżka pracy inżynierskiej</span><p>Problem badawczy: poprawne rozliczenie podatków importu (Z1–Z9, S1–S5) i rzeczywistej marży auta. Materiał powstaje razem z kodem: ADR-y tworzą rozdział o decyzjach projektowych, testy (liczba, pokrycie, wynik mutacyjny) i pomiary wydajności rozdział o weryfikacji, a ten dokument rozdział o projekcie systemu.</p></div>
+
+<h1 class="chapter"><span class="num">Rozdział 28</span>Mapowanie na wymagania przedmiotu</h1>
+<p class="lead">Każdy punktowany element projektu ma konkretne pokrycie w kodzie. Od wersji 1.1 wymagania 3–6 obejmują wszystkie tabele bazy, a przy dwóch najdroższych wymaganiach (po 12 pkt) jest zapas: cztery widoki biznesowe z planem kolejnych i cztery dodatki z czterema zapasowymi.</p>
+
+<h2>Wymagania projektu (60 pkt)</h2>
+<table>
+  <thead><tr><th style="width:27%">Wymaganie</th><th style="width:6%">Lab</th><th style="width:6%">Pkt</th><th>Jak spełniamy i gdzie w kodzie</th></tr></thead>
+  <tbody>
+    <tr><td>Baza: min. 8 tabel, min. 4 z kluczami obcymi</td><td>1 ✓</td><td>5</td><td>33 tabele, 24 z FK, 46 kluczy obcych; <code>db/001_schema.sql</code>, encje ze scaffoldu w <code>Domain/Entities</code></td></tr>
+    <tr><td>Menu i nawigacja</td><td>1 ✓</td><td>3</td><td><code>AppShell.xaml</code> z grupami Pulpit, Handel, Serwis, Analizy, Kartoteki, Ustawienia; od fazy 2 <code>INavigationService</code> z trasami względnymi i parametrami (lista → karta)</td></tr>
+    <tr><td>Wyświetlanie tabel bez FK</td><td>2</td><td>5</td><td>9 list na <code>CollectionViewModel&lt;T&gt;</code>; pierwsza (marki) pisana ręcznie</td></tr>
+    <tr><td>Dodawanie do tabel bez FK</td><td>3</td><td>5</td><td>9 formularzy na <code>ItemViewModel&lt;T&gt;</code> z walidacją w ViewModelu (<code>INotifyDataErrorInfo</code>), w aplikacji (FluentValidation) i w bazie</td></tr>
+    <tr><td>Wyświetlanie tabel z FK z powiązaniami</td><td>3</td><td>6</td><td>listy wszystkich 24 tabel z FK: klasy <code>XxxListItem</code> (odpowiednik <code>XxxForView</code>) i projekcja LINQ po nawigacjach, np. pojazd z marką, modelem, lokalizacją i dotychczasowym kosztem; test liczby zapytań</td></tr>
+    <tr><td>Dodawanie z FK (okna modalne, listy wyboru)</td><td>4</td><td>8</td><td>formularze 23 tabel z FK; pickery słowników i okna modalne wyboru pojazdu, klienta i rozrachunku z wyszukiwaniem (<code>IModalService</code>, <code>PushModalAsync</code>); <code>AuditLog</code> tylko systemowo (ADR-024)</td></tr>
+    <tr><td>Min. 4 widoki logiki biznesowej</td><td>4</td><td>12</td><td>1) rentowność aut (zysk, VAT-marża, dni na stanie), 2) wiek stanu i zamrożony kapitał, 3) ranking źródeł i krajów, 4) kalkulator importu z zapisem okazji; w kolejnych fazach: raport miesięczny z VAT, terminy i alerty, rozliczenie komisu</td></tr>
+    <tr><td>Filtrowanie i sortowanie we wszystkich tabelach</td><td>2, 5</td><td>4</td><td>wbudowane w silnik list od fazy 1, więc działa we wszystkich 33 listach; sortowanie po kolumnach z białej listy w <code>TableDescriptor</code>, stronicowanie w SQL; dopracowanie w fazie 4</td></tr>
+    <tr><td>Min. 4 elementy dodatkowe</td><td>5</td><td>12</td><td>1) kursy z API NBP z polityką odporności, 2) PDF (QuestPDF), 3) Excel (ClosedXML), 4) wykresy; zapas: XML KSeF FA(3) z walidacją XSD, podgląd dziennika zmian, dekoder VIN, VIES i GUS po NIP; ponadto test obciążeniowy 10 000 aut i testy mutacyjne</td></tr>
+    <tr class="total"><td>Razem</td><td></td><td>60</td><td></td></tr>
+  </tbody>
+</table>
+
+<h2>Pokrycie tabel</h2>
+<p>Macierz w załączniku A pliku <code>docs/PLAN-BUDOWY.md</code> przypisuje każdej z 33 tabel krok, w którym powstaje jej lista i formularz, oraz sposób wyboru powiązań (picker albo okno modalne). Podsumowanie:</p>
+<table class="plain">
+  <thead><tr><th style="width:30%">Grupa</th><th style="width:12%">Tabele</th><th>Lista / formularz</th></tr></thead>
+  <tbody>
+    <tr><td>Bez kluczy obcych</td><td>9</td><td>listy w fazie 1 (lab 2), formularze w fazie 2 (lab 3)</td></tr>
+    <tr><td>Z kluczami obcymi, wokół pojazdu</td><td>9</td><td>listy w fazie 2 (lab 3), formularze w fazie 3 (lab 4), zakup i sprzedaż jako operacje biznesowe</td></tr>
+    <tr><td>Z kluczami obcymi, obsługa klienta i finanse</td><td>15</td><td>listy w fazie 2 (lab 3), formularze w fazie 3 (lab 4); <code>AuditLog</code> tylko lista i podgląd</td></tr>
+  </tbody>
+</table>
+
+<h2>Pokrycie treści sylabusa</h2>
+<table>
+  <thead><tr><th style="width:26%">Treść sylabusa</th><th>Gdzie w AutoHandel</th></tr></thead>
+  <tbody>
+    <tr><td>Wzorzec MVVM: Model, ViewModel, View</td><td>Model: <code>Domain</code> i <code>XxxListItem</code>; ViewModel: <code>Presentation/ViewModels</code> na klasach bazowych; View: XAML z compiled bindings (<code>x:DataType</code>), bez logiki w code-behind</td></tr>
+    <tr><td>Programowanie obiektowe</td><td>hermetyzacja w encjach i obiektach wartości, dziedziczenie w klasach bazowych VM, polimorfizm w strategiach scenariuszy, abstrakcja w portach</td></tr>
+    <tr><td>Standardy C#</td><td><code>.editorconfig</code>, analizatory (<code>latest-recommended</code>), nullable, ostrzeżenia jako błędy, konwencje z rozdziału 23</td></tr>
+    <tr><td>Wyrażenia lambda i delegaty</td><td><code>RelayCommand(Action, Func&lt;bool&gt;)</code>, wyrażenia sortowania w <code>TableDescriptor</code>, predykaty filtrów, filtry zapytań EF</td></tr>
+    <tr><td>LINQ</td><td>projekcje do <code>XxxListItem</code> (składnia zapytania jak na wykładzie i składnia metod), filtrowanie, sortowanie, <code>GroupBy</code> w widokach biznesowych</td></tr>
+    <tr><td>Interfejs a implementacja</td><td>porty w Application (<code>IExchangeRateProvider</code>, <code>IUnitOfWork</code>, <code>IClock</code>) i adaptery w Infrastructure; rejestracja w DI</td></tr>
+    <tr><td>Command</td><td>własne <code>RelayCommand</code> i <code>AsyncRelayCommand</code> w <code>Presentation/Helpers</code></td></tr>
+    <tr><td>Binding</td><td>wiązania jedno- i dwukierunkowe, <code>x:DataType</code>, konwertery w Helpers, <code>AppThemeBinding</code></td></tr>
+    <tr><td>Entity Framework</td><td>database-first scaffold, DbContext na przypadek użycia, nawigacje, nazwane filtry zapytań, interceptory, transakcje, <code>RowVersion</code></td></tr>
+    <tr><td>Helpers</td><td>konwertery (status → kolor, kwota → tekst), komendy, rozszerzenia; sumy kontrolne VIN, NIP i PESEL w obiektach wartości domeny</td></tr>
+    <tr><td>Themes</td><td><code>Colors.xaml</code>, <code>Styles.xaml</code>, tokeny, tryb jasny i ciemny</td></tr>
+    <tr><td>Walidacja</td><td>FluentValidation w dekoratorze, <code>INotifyDataErrorInfo</code> w <code>ItemViewModel</code>, niezmienniki domeny, CHECK w bazie</td></tr>
+    <tr><td>Logika biznesowa</td><td>silnik podatkowy, kalkulatory, maszyna stanów, rozliczenie komisu (Domain)</td></tr>
+    <tr><td>Scenariusze</td><td>przypadki użycia (handlery) i przepływy A–E</td></tr>
+    <tr><td>Obsługa błędów</td><td><code>Result</code>/<code>Error</code>, globalny handler, kody błędów w komunikacie i logu, Serilog (rozdział 17)</td></tr>
+    <tr><td>Raporty</td><td>rentowność, wiek stanu, ranking; PDF i Excel</td></tr>
+  </tbody>
+</table>
+
+<h1 class="chapter"><span class="num">Rozdział 29</span>Ryzyka i rozwój po wersji 1.0</h1>
+
+<h2>Rejestr ryzyk</h2>
+<table>
+  <thead><tr><th style="width:26%">Ryzyko</th><th style="width:12%">Wpływ</th><th>Jak ograniczamy</th></tr></thead>
+  <tbody>
+    <tr><td>Zakres zbyt duży na harmonogram labów (33 tabele)</td><td>wysoki</td><td>silniki list i formularzy budowane raz, kolejne tabele to opis kolumn i walidator; listy tabel z FK już na lab 3, formularze na lab 4; plan awaryjny: na bramce pokazujemy pierwsze egzemplarze i silnik, reszta tabel w następnym PR</td></tr>
+    <tr><td>Wykład wyprzedza projekt (jest na MAUI4)</td><td>wysoki</td><td>faza 0 zaliczona; porządek P0 w jeden dzień, potem faza 1 od listy marek pisanej według wykładu</td></tr>
+    <tr><td>Pytania kontrolne o kod</td><td>wysoki</td><td>kroki [R]: pierwsza lista, formularz, modal i raport pisane samodzielnie; po każdym kroku opowiedzenie kodu na głos i <code>/przepytaj</code>; baza pytań w <code>docs/PYTANIA-KONTROLNE.md</code></td></tr>
+    <tr><td>Złożoność Clean Architecture dla prowadzącego</td><td>średni</td><td>mapowanie na wzorce z wykładu (rozdział 12); te same nazwy klas bazowych</td></tr>
+    <tr><td>Zmiana przepisów (akcyza, VAT, KSeF)</td><td>średni</td><td>stawki z datami, strategia na scenariusz, testy z podstawą prawną</td></tr>
+    <tr><td>Zmiana licencji biblioteki (Syncfusion)</td><td>niski</td><td>LiveCharts2 i kontrolki MAUI jako plan B; Syncfusion tylko w Prezentacji</td></tr>
+    <tr><td>Awaria lub zmiana API (NBP, GUS, biała lista)</td><td>niski</td><td>adaptery za portami, ręczny wpis, polityki odporności</td></tr>
+    <tr><td>Utrata kodu lub zepsuty <code>main</code></td><td>niski</td><td>GitHub od pierwszego dnia, chroniony <code>main</code>, PR z CI, tagi labów (ADR-023)</td></tr>
+    <tr><td>Wyciek danych osobowych (audyt, logi, PESEL)</td><td>średni</td><td>maskowanie w <code>AuditLog</code> (ADR-017), szyfrowanie PESEL (ADR-018), w logach tylko identyfikatory, dane demo fikcyjne</td></tr>
+    <tr><td>Znikające rekordy po archiwizacji słownika</td><td>średni</td><td>nazwane filtry i blokada archiwizacji używanych słowników (ADR-019), test integracyjny</td></tr>
+  </tbody>
+</table>
+
+<h2>Wersja 2.0</h2>
+<table>
+  <thead><tr><th style="width:32%">Element</th><th style="width:12%">Trudność</th><th>Uwagi</th></tr></thead>
+  <tbody>
+    <tr><td>Wycena rynkowa z mobile.de</td><td>wysoka</td><td>wymaga konta API dla dealerów</td></tr>
+    <tr><td>Wystawianie ogłoszeń na Otomoto i AutoScout24</td><td>średnia</td><td>rejestracja jako partner API</td></tr>
+    <tr><td>Produkcyjna wysyłka do KSeF</td><td>wysoka</td><td>certyfikat lub token firmy, po testach na środowisku testowym</td></tr>
+    <tr><td>Aplikacja na telefon do oględzin</td><td>średnia</td><td>ten sam kod MAUI na Androida: zdjęcia, lista kontrolna, praca offline</td></tr>
+    <tr><td>Asystent AI</td><td>średnia</td><td>opisy ogłoszeń, pytania do danych, ocena ryzyka okazji</td></tr>
+    <tr><td>Backend ASP.NET Core</td><td>wysoka</td><td>wiele stanowisk przez internet; warstwy Domain i Application przechodzą bez zmian, co potwierdza sens Clean Architecture</td></tr>
+  </tbody>
+</table>
+<p>Leasing i kredyt nie są w zakresie projektu.</p>

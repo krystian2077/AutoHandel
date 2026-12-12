@@ -1,0 +1,165 @@
+<div class="partpage"><div class="pline"></div><div class="pnum">Część IV</div><h1 class="part">Interfejs</h1><div class="pdesc">System projektowy oparty na tokenach, komponenty wielokrotnego użytku, dostępność oraz specyfikacja okna głównego i ekranów.</div></div>
+
+<h1 class="chapter"><span class="num">Rozdział 21</span>System projektowy</h1>
+<p class="lead">Wygląd AutoHandel opiera się na jednym systemie projektowym w plikach <code>Resources/Styles/Colors.xaml</code> i <code>Styles.xaml</code>. Każdy kolor, odstęp i rozmiar czcionki jest tokenem, więc tryb ciemny i zmiana motywu to zmiana w jednym miejscu, a nie w 60 widokach. Kierunek to styl Windows 11 (Fluent): spokojne tło, białe karty, jeden kolor akcentu i dużo powietrza.</p>
+
+<h2>Zasady</h2>
+<div class="grid2">
+  <div class="card"><h4>Dane na pierwszym planie</h4><p>Ozdobniki znikają. Najważniejsza liczba na ekranie (zysk, cena, dni na placu) jest największa.</p></div>
+  <div class="card"><h4>Kolor niesie znaczenie</h4><p>Zielony to zysk, czerwony to strata lub błąd, pomarańczowy to coś do zrobienia. Kolor nigdy nie jest jedynym nośnikiem informacji: obok jest ikona lub tekst.</p></div>
+  <div class="card"><h4>Jedna czynność główna</h4><p>Każdy ekran ma jeden przycisk akcentowy (Zapisz, Kup, Wystaw). Pozostałe akcje są drugorzędne.</p></div>
+  <div class="card"><h4>Prosto mimo pełnego ERP</h4><p>Ukrywanie szczegółów do czasu, aż są potrzebne: formularze w krokach, sekcje zwijane, domyślne wartości z kontekstu.</p></div>
+</div>
+
+<h2>Tokeny kolorów</h2>
+<table>
+  <thead><tr><th style="width:20%">Token</th><th style="width:25%">Tryb jasny</th><th style="width:25%">Tryb ciemny</th><th>Użycie</th></tr></thead>
+  <tbody>
+    <tr><td><code>Tlo</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#F5F6F8;border:0.5pt solid #ccc;vertical-align:middle;margin-right:5pt"></span>#F5F6F8</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#111318;vertical-align:middle;margin-right:5pt"></span>#111318</td><td>tło okna</td></tr>
+    <tr><td><code>Karta</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#FFFFFF;border:0.5pt solid #ccc;vertical-align:middle;margin-right:5pt"></span>#FFFFFF</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#1B1E24;vertical-align:middle;margin-right:5pt"></span>#1B1E24</td><td>kafelki, formularze, tabele</td></tr>
+    <tr><td><code>TekstGlowny</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#1A1D23;vertical-align:middle;margin-right:5pt"></span>#1A1D23</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#E8EAED;border:0.5pt solid #ccc;vertical-align:middle;margin-right:5pt"></span>#E8EAED</td><td>treść, kwoty</td></tr>
+    <tr><td><code>TekstPomocniczy</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#5F6673;vertical-align:middle;margin-right:5pt"></span>#5F6673</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#9AA1AD;vertical-align:middle;margin-right:5pt"></span>#9AA1AD</td><td>etykiety, podpisy</td></tr>
+    <tr><td><code>Akcent</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#2563EB;vertical-align:middle;margin-right:5pt"></span>#2563EB</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#5B8DEF;vertical-align:middle;margin-right:5pt"></span>#5B8DEF</td><td>przyciski główne, zaznaczenie, fokus</td></tr>
+    <tr><td><code>Zysk</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#16A34A;vertical-align:middle;margin-right:5pt"></span>#16A34A</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#4ADE80;vertical-align:middle;margin-right:5pt"></span>#4ADE80</td><td>marża, dodatni wynik</td></tr>
+    <tr><td><code>Uwaga</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#D97706;vertical-align:middle;margin-right:5pt"></span>#D97706</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#FBBF24;vertical-align:middle;margin-right:5pt"></span>#FBBF24</td><td>terminy, auta stojące długo</td></tr>
+    <tr><td><code>Strata</code></td><td><span style="display:inline-block;width:12pt;height:9pt;background:#DC2626;vertical-align:middle;margin-right:5pt"></span>#DC2626</td><td><span style="display:inline-block;width:12pt;height:9pt;background:#F87171;vertical-align:middle;margin-right:5pt"></span>#F87171</td><td>strata, błędy walidacji</td></tr>
+  </tbody>
+</table>
+<pre><span class="c">&lt;!-- Colors.xaml: token z wariantem jasnym i ciemnym --&gt;</span>
+&lt;<span class="t">Color</span> x:Key=<span class="s">"AkcentJasny"</span>&gt;#2563EB&lt;/<span class="t">Color</span>&gt;
+&lt;<span class="t">Color</span> x:Key=<span class="s">"AkcentCiemny"</span>&gt;#5B8DEF&lt;/<span class="t">Color</span>&gt;
+<span class="c">&lt;!-- Styles.xaml: przycisk główny korzysta tylko z tokenów --&gt;</span>
+&lt;<span class="t">Style</span> x:Key=<span class="s">"PrzyciskGlowny"</span> TargetType=<span class="s">"Button"</span>&gt;
+  &lt;<span class="t">Setter</span> Property=<span class="s">"BackgroundColor"</span>
+          Value=<span class="s">"{AppThemeBinding Light={StaticResource AkcentJasny}, Dark={StaticResource AkcentCiemny}}"</span>/&gt;
+  &lt;<span class="t">Setter</span> Property=<span class="s">"CornerRadius"</span> Value=<span class="s">"{StaticResource ZaokraglenieKontrolki}"</span>/&gt;
+  &lt;<span class="t">Setter</span> Property=<span class="s">"Padding"</span> Value=<span class="s">"{StaticResource OdstepPrzycisku}"</span>/&gt;
+&lt;/<span class="t">Style</span>&gt;</pre>
+
+<h2>Kolory statusów auta</h2>
+<p>Plakietki statusów mają stałe kolory w całej aplikacji, w tabelach, na kartach aut, w kokpicie i w raportach PDF:</p>
+<table class="plain">
+  <thead><tr><th>Status</th><th>Kolor</th><th>Status</th><th>Kolor</th></tr></thead>
+  <tbody>
+    <tr><td><span style="background:#E5E7EB;color:#374151;padding:1pt 6pt;border-radius:8pt;font-weight:600">Okazja</span></td><td>szary</td><td><span style="background:#DCFCE7;color:#166534;padding:1pt 6pt;border-radius:8pt;font-weight:600">Na sprzedaż</span></td><td>zielony</td></tr>
+    <tr><td><span style="background:#DBEAFE;color:#1E40AF;padding:1pt 6pt;border-radius:8pt;font-weight:600">Kupione</span></td><td>niebieski</td><td><span style="background:#CFFAFE;color:#155E75;padding:1pt 6pt;border-radius:8pt;font-weight:600">Zarezerwowane</span></td><td>turkusowy</td></tr>
+    <tr><td><span style="background:#EDE9FE;color:#5B21B6;padding:1pt 6pt;border-radius:8pt;font-weight:600">W transporcie</span></td><td>fioletowy</td><td><span style="background:#1E3A8A;color:#fff;padding:1pt 6pt;border-radius:8pt;font-weight:600">Sprzedane</span></td><td>granatowy</td></tr>
+    <tr><td><span style="background:#FEF3C7;color:#92400E;padding:1pt 6pt;border-radius:8pt;font-weight:600">W przygotowaniu</span></td><td>pomarańczowy</td><td><span style="background:#F3F4F6;color:#6B7280;padding:1pt 6pt;border-radius:8pt;font-weight:600;text-decoration:line-through">Odpuszczona</span></td><td>szary przekreślony</td></tr>
+  </tbody>
+</table>
+
+<h2>Typografia, siatka i kształt</h2>
+<table class="plain">
+  <thead><tr><th style="width:22%">Element</th><th>Wartości</th></tr></thead>
+  <tbody>
+    <tr><td>Krój</td><td>Segoe UI Variable (systemowy w Windows 11); kwoty w tabelach z cyframi o stałej szerokości, więc kolumny równo się układają</td></tr>
+    <tr><td>Skala pisma</td><td>12 (podpis) / 14 (treść) / 16 (wyróżnienie) / 20 (nagłówek sekcji) / 28 (tytuł ekranu) / 40 px (liczba KPI)</td></tr>
+    <tr><td>Odstępy</td><td>4 / 8 / 12 / 16 / 24 / 32 px: tokeny <code>OdstepXS</code> … <code>OdstepXXL</code></td></tr>
+    <tr><td>Zaokrąglenia</td><td>8 px dla pól i przycisków, 12 px dla kart</td></tr>
+    <tr><td>Cień</td><td>jeden poziom dla kart (rozmyty, 8 % krycia), drugi dla okien modalnych</td></tr>
+    <tr><td>Menu boczne</td><td>240 px, zwijane do 64 px (same ikony)</td></tr>
+    <tr><td>Ikony</td><td>Fluent UI System Icons jako font, jedna grubość linii w całej aplikacji</td></tr>
+    <tr><td>Ruch</td><td>przejścia 150–250 ms, liczniki KPI dobiegające do wartości; żadnych animacji dla samej ozdoby</td></tr>
+  </tbody>
+</table>
+
+<h2>Komponenty wielokrotnego użytku</h2>
+<table>
+  <thead><tr><th style="width:22%">Komponent</th><th style="width:40%">Zawartość</th><th>Właściwości wiązane</th></tr></thead>
+  <tbody>
+    <tr><td><code>KartaKpi</code></td><td>tytuł, duża liczba, zmiana wobec poprzedniego okresu, mini-wykres</td><td><code>Tytul</code>, <code>Wartosc</code>, <code>Zmiana</code>, <code>Polecenie</code></td></tr>
+    <tr><td><code>PlakietkaStatusu</code></td><td>kolorowa etykieta statusu z ikoną</td><td><code>Status</code></td></tr>
+    <tr><td><code>KartaAuta</code></td><td>zdjęcie, marka i model, cena, dni na placu, przewidywany zysk</td><td><code>Pojazd</code> (ForView), <code>OtworzPolecenie</code></td></tr>
+    <tr><td><code>PoleKwoty</code></td><td>kwota z walutą, formatowanie „12 345,00 zł”, walidacja</td><td><code>Kwota</code>, <code>Waluta</code>, <code>Bledy</code></td></tr>
+    <tr><td><code>WyborKlienta</code></td><td>lista z wyszukiwaniem i przyciskiem „Nowy klient” otwierającym okno modalne</td><td><code>Wybrany</code>, <code>Zrodlo</code></td></tr>
+    <tr><td><code>PustyStan</code></td><td>ilustracja, zdanie wyjaśnienia i jeden przycisk akcji</td><td><code>Tekst</code>, <code>Polecenie</code></td></tr>
+    <tr><td><code>SzkieletLadowania</code></td><td>szare prostokąty w kształcie docelowej treści</td><td><code>CzyLaduje</code></td></tr>
+    <tr><td><code>PasekFiltrow</code></td><td>szukaj, filtry, sortowanie, licznik wyników, wyczyść</td><td><code>Kryteria</code></td></tr>
+    <tr><td><code>Powiadomienie</code></td><td>krótki komunikat z przyciskiem Cofnij (5 s)</td><td><code>Tresc</code>, <code>CofnijPolecenie</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Stany każdego ekranu</h2>
+<p>Każdy widok listy i formularza ma zaprojektowane pięć stanów: <b>ładowanie</b> (szkielet), <b>pusty</b> (PustyStan z akcją „Dodaj pierwsze auto”), <b>dane</b>, <b>błąd</b> (opis i „Spróbuj ponownie”), <b>brak wyników filtra</b> (z przyciskiem „Wyczyść filtry”). Formularz dodatkowo ma stan „niezapisane zmiany”: zamknięcie pyta o potwierdzenie.</p>
+
+<h2>Dostępność i klawiatura</h2>
+<ul>
+  <li>Kontrast tekstu co najmniej 4,5:1, dużych liczb 3:1 (WCAG 2.1 AA) w obu trybach.</li>
+  <li>Pełna obsługa klawiatury: logiczna kolejność Tab, Enter zatwierdza, Esc zamyka okno modalne, widoczny fokus w kolorze akcentu.</li>
+  <li>Skróty: <code>Ctrl+N</code> nowe auto, <code>Ctrl+K</code> szukaj wszędzie, <code>Ctrl+S</code> zapisz, <code>Ctrl+F</code> filtr listy, <code>Ctrl+P</code> drukuj dokument, <code>F5</code> odśwież.</li>
+  <li><code>SemanticProperties.Description</code> na ikonach i przyciskach bez tekstu (czytnik Narrator).</li>
+  <li>Skalowanie Windows 100–200 % bez ucinania treści; minimalny rozmiar okna 1280 × 720.</li>
+</ul>
+
+<h2>Tryb ciemny</h2>
+<p>Każdy kolor jest wiązany przez <code>AppThemeBinding</code>. Przełącznik w Ustawieniach ma trzy opcje: jasny, ciemny, jak w systemie. Zdjęcia aut i wykresy nie zmieniają kolorów, zmieniają się tylko tła i teksty wokół nich. Wykresy Syncfusion korzystają z palety zbudowanej z tych samych tokenów.</p>
+
+<h1 class="chapter"><span class="num">Rozdział 22</span>Okno główne i ekrany</h1>
+<p class="lead">Aplikacja ma jedno okno z menu bocznym (Shell, <code>FlyoutItem</code>) i obszarem treści. Każdy moduł składa się z tych samych klocków: listy z paskiem filtrów, karty szczegółów i formularza, często w oknie modalnym.</p>
+
+<figure>
+<svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="10">
+  <rect x="0.5" y="0.5" width="759" height="429" rx="8" fill="#F5F6F8" stroke="#94A3B8"/>
+  <rect x="0.5" y="0.5" width="759" height="26" rx="8" fill="#E2E8F0"/><text x="12" y="17" fill="#334155" font-weight="600">AutoHandel</text>
+  <rect x="560" y="6" width="150" height="15" rx="7" fill="#fff" stroke="#CBD5E1"/><text x="570" y="17" fill="#94A3B8" font-size="8.5">Szukaj (Ctrl+K)</text>
+  <!-- sidebar -->
+  <rect x="1" y="27" width="150" height="402" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <g font-size="9.5" fill="#334155">
+    <rect x="8" y="38" width="136" height="20" rx="5" fill="#DBEAFE"/><text x="18" y="52" fill="#1E40AF" font-weight="700">Kokpit</text>
+    <text x="18" y="76">Pojazdy</text><text x="18" y="96">Zakupy</text><text x="18" y="116">Koszty i serwis</text><text x="18" y="136">Sprzedaż</text><text x="18" y="156">Klienci</text><text x="18" y="176">Kalkulator importu</text><text x="18" y="196">Analityka</text><text x="18" y="216">Dokumenty</text><text x="18" y="236">Kartoteki</text>
+    <line x1="10" y1="252" x2="140" y2="252" stroke="#E2E8F0"/><text x="18" y="272" fill="#64748B">Ustawienia</text>
+  </g>
+  <!-- content -->
+  <text x="170" y="52" font-size="16" font-weight="800" fill="#0F172A">Dzień dobry, Krystian</text>
+  <text x="170" y="67" font-size="9" fill="#64748B">Czwartek, 10 grudnia · 3 sprawy wymagają uwagi</text>
+  <rect x="652" y="40" width="94" height="22" rx="5" fill="#2563EB"/><text x="664" y="55" fill="#fff" font-weight="700" font-size="9">+ Nowe auto</text>
+  <g>
+    <rect x="170" y="80" width="135" height="62" rx="8" fill="#fff" stroke="#E2E8F0"/><text x="180" y="96" fill="#64748B" font-size="8.5">Auta na stanie</text><text x="180" y="124" font-size="20" font-weight="800" fill="#0F172A">18</text><text x="230" y="124" fill="#16A34A" font-size="8.5">+3 w tym mies.</text>
+    <rect x="313" y="80" width="135" height="62" rx="8" fill="#fff" stroke="#E2E8F0"/><text x="323" y="96" fill="#64748B" font-size="8.5">Kapitał zamrożony</text><text x="323" y="124" font-size="20" font-weight="800" fill="#0F172A">1,42 mln</text>
+    <rect x="456" y="80" width="135" height="62" rx="8" fill="#fff" stroke="#E2E8F0"/><text x="466" y="96" fill="#64748B" font-size="8.5">Zysk w grudniu</text><text x="466" y="124" font-size="20" font-weight="800" fill="#16A34A">48 300 zł</text>
+    <rect x="599" y="80" width="147" height="62" rx="8" fill="#fff" stroke="#E2E8F0"/><text x="609" y="96" fill="#64748B" font-size="8.5">Stoją ponad 90 dni</text><text x="609" y="124" font-size="20" font-weight="800" fill="#D97706">2</text>
+  </g>
+  <rect x="170" y="152" width="300" height="262" rx="8" fill="#fff" stroke="#E2E8F0"/>
+  <text x="182" y="172" font-weight="700" fill="#0F172A" font-size="11">Do zrobienia dziś</text>
+  <g font-size="9" fill="#334155">
+    <circle cx="186" cy="192" r="4" fill="#DC2626"/><text x="196" y="195">Akcyza BMW X3 (VIN …4821): termin za 2 dni</text>
+    <circle cx="186" cy="214" r="4" fill="#D97706"/><text x="196" y="217">Audi A4 stoi 94 dni: proponowana obniżka 3 %</text>
+    <circle cx="186" cy="236" r="4" fill="#D97706"/><text x="196" y="239">Faktura FV/2026/12/007 nieopłacona</text>
+    <circle cx="186" cy="258" r="4" fill="#2563EB"/><text x="196" y="261">Odbiór Toyoty z portu w Gdyni, 14:00</text>
+    <circle cx="186" cy="280" r="4" fill="#2563EB"/><text x="196" y="283">Jazda próbna: Skoda Superb, 16:30</text>
+  </g>
+  <rect x="480" y="152" width="266" height="262" rx="8" fill="#fff" stroke="#E2E8F0"/>
+  <text x="492" y="172" font-weight="700" fill="#0F172A" font-size="11">Wiek stanu</text>
+  <g>
+    <rect x="500" y="200" width="44" height="160" fill="#16A34A" opacity="0.85"/><rect x="556" y="250" width="44" height="110" fill="#2563EB" opacity="0.85"/><rect x="612" y="300" width="44" height="60" fill="#D97706" opacity="0.85"/><rect x="668" y="330" width="44" height="30" fill="#DC2626" opacity="0.85"/>
+    <g font-size="8.5" fill="#64748B"><text x="505" y="376">0–30</text><text x="559" y="376">31–60</text><text x="615" y="376">61–90</text><text x="676" y="376">90+</text></g>
+    <g font-size="9" font-weight="700" fill="#0F172A"><text x="518" y="195">8</text><text x="574" y="245">5</text><text x="630" y="295">3</text><text x="686" y="325">2</text></g>
+  </g>
+</svg>
+<figcaption>Rys. 7. Szkic okna głównego z kokpitem: menu boczne (Shell), wyszukiwarka globalna, karty KPI, lista spraw na dziś i wykres wieku stanu. Dane przykładowe.</figcaption>
+</figure>
+
+<h2>Wzorzec ekranu listy</h2>
+<p>Wszystkie listy działają tak samo, bo dziedziczą po <code>KolekcjaViewModel&lt;T&gt;</code>: pasek filtrów u góry (szukaj, filtry właściwe dla tabeli, sortowanie), siatka z sortowaniem po kliknięciu w nagłówek, stronicowanie, menu kontekstowe wiersza (otwórz, edytuj, usuń, kopiuj), eksport do Excela i licznik wyników. Dwuklik otwiera kartę szczegółów, <code>Ctrl+N</code> formularz nowego rekordu.</p>
+
+<h2>Wzorzec formularza</h2>
+<p>Formularze dziedziczą po <code>ObiektViewModel&lt;T&gt;</code>. Pola wymagane są oznaczone, błędy pokazują się pod polem przy opuszczeniu pola i przy zapisie, przycisk Zapisz jest nieaktywny, dopóki formularz ma błędy. Klucze obce wybiera się z list (<code>Picker</code> lub <code>WyborKlienta</code>), a brakujący rekord słownika dodaje się w oknie modalnym bez wychodzenia z formularza. Długie procesy (zakup auta z importu) są kreatorem w krokach z podsumowaniem na końcu.</p>
+
+<h2>Specyfikacja ekranów</h2>
+<table>
+  <thead><tr><th style="width:19%">Ekran</th><th style="width:47%">Zawartość</th><th>Akcje</th></tr></thead>
+  <tbody>
+    <tr><td>Kokpit</td><td>KPI, sprawy na dziś, wiek stanu, ostatnie sprzedaże, kursy NBP</td><td>przejście do sprawy jednym kliknięciem</td></tr>
+    <tr><td>Pojazdy (lista)</td><td>siatka lub kafelki aut, filtry: status, marka, kraj, wiek, cena</td><td>nowe auto, eksport, zmiana widoku</td></tr>
+    <tr><td>Karta pojazdu</td><td>galeria, dane, zakładki: koszty, serwis, dokumenty, historia ceny, oś czasu statusów, kalkulacja zysku na żywo</td><td>zmień status, dodaj koszt, oferta PDF, wyślij mailem, sprzedaj</td></tr>
+    <tr><td>Kreator zakupu</td><td>kroki: auto (dekoder VIN), sprzedający, źródło i kraj, scenariusz, cena i kurs, koszty importu, podsumowanie</td><td>wstecz, dalej, zapisz zakup</td></tr>
+    <tr><td>Koszty i serwis</td><td>lista kosztów i zadań serwisowych, plan kontra wykonanie, budżet przygotowania</td><td>dodaj koszt, dodaj zadanie, zmień status zadania</td></tr>
+    <tr><td>Sprzedaż</td><td>dokumenty sprzedaży, status płatności i KSeF</td><td>wystaw fakturę lub umowę, wyślij do KSeF, oznacz zapłatę</td></tr>
+    <tr><td>Klienci</td><td>kartoteka z historią transakcji, zgody RODO, zapytania klienta</td><td>dodaj (GUS po NIP), sprawdź VIES i białą listę</td></tr>
+    <tr><td>Kalkulator importu</td><td>kraj, cena w walucie, pojemność, napęd, transport; wynik: cło, akcyza, VAT, koszt w PL, sugerowana cena, przewidywany zysk</td><td>zapisz jako okazję</td></tr>
+    <tr><td>Analityka</td><td>rentowność, raport miesięczny, ranking źródeł, wiek stanu, cele sprzedażowe</td><td>zakres dat, eksport PDF i Excel</td></tr>
+    <tr><td>Dokumenty</td><td>wszystkie wygenerowane dokumenty i załączniki</td><td>podgląd, druk, wyślij</td></tr>
+    <tr><td>Kartoteki</td><td>słowniki: marki, modele, kraje, lokalizacje, źródła, usługodawcy, kategorie kosztów, scenariusze</td><td>dodaj, edytuj, dezaktywuj</td></tr>
+    <tr><td>Ustawienia</td><td>dane firmy, numeracja, stawki, motyw, integracje (KSeF, SMTP, GUS), użytkownicy i role, kopie zapasowe</td><td>zapisz, test połączenia</td></tr>
+  </tbody>
+</table>
