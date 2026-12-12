@@ -27,6 +27,8 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
   The MAUI Presentation dll is read from its build output.
 - CI: `.github/workflows/ci.yml` on `windows-latest` – format check, Release build, all tests including integration
   tests on LocalDB, test results and coverage as an artifact.
+- Menu: Records group gets Branches (`Oddziały`) and Company settings (`Ustawienia firmy`), Settings group gets
+  Audit log (`Dziennik zmian`), all on `PlaceholderPage` for now; Records sorted alphabetically in Polish.
 
 - Docs: build plan v2 (`docs/PLAN-BUDOWY.md`) after lab 1 – P0 clean-up, phases for labs 2–5 covering all 33
   tables, hand-written `[R]` steps, ready Claude Code prompts and lab questions per step, coverage matrix.

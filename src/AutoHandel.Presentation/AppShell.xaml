@@ -70,15 +70,12 @@
             Route="{x:Static nav:Routes.Documents}" />
     </FlyoutItem>
 
+    <!-- Records in Polish alphabetical order of their titles (ł before t, ź after z). -->
     <FlyoutItem Title="{x:Static strings:AppResources.GroupRecords}">
         <ShellContent
-            Title="{x:Static strings:AppResources.RecordsBrands}"
+            Title="{x:Static strings:AppResources.RecordsCostCategories}"
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
-            Route="{x:Static nav:Routes.Brands}" />
-        <ShellContent
-            Title="{x:Static strings:AppResources.RecordsModels}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
-            Route="{x:Static nav:Routes.Models}" />
+            Route="{x:Static nav:Routes.CostCategories}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsCountries}"
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
@@ -88,21 +85,33 @@
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
             Route="{x:Static nav:Routes.Locations}" />
         <ShellContent
-            Title="{x:Static strings:AppResources.RecordsPurchaseSources}"
+            Title="{x:Static strings:AppResources.RecordsBrands}"
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
-            Route="{x:Static nav:Routes.PurchaseSources}" />
+            Route="{x:Static nav:Routes.Brands}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsModels}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Models}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsBranches}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.Branches}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.RecordsTaxScenarios}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.TaxScenarios}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsServiceProviders}"
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
             Route="{x:Static nav:Routes.ServiceProviders}" />
         <ShellContent
-            Title="{x:Static strings:AppResources.RecordsCostCategories}"
+            Title="{x:Static strings:AppResources.RecordsCompanySettings}"
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
-            Route="{x:Static nav:Routes.CostCategories}" />
+            Route="{x:Static nav:Routes.CompanySettings}" />
         <ShellContent
-            Title="{x:Static strings:AppResources.RecordsTaxScenarios}"
+            Title="{x:Static strings:AppResources.RecordsPurchaseSources}"
             ContentTemplate="{DataTemplate views:PlaceholderPage}"
-            Route="{x:Static nav:Routes.TaxScenarios}" />
+            Route="{x:Static nav:Routes.PurchaseSources}" />
     </FlyoutItem>
 
     <FlyoutItem Title="{x:Static strings:AppResources.GroupSettings}">
@@ -110,6 +119,10 @@
             Title="{x:Static strings:AppResources.SettingsTitle}"
             ContentTemplate="{DataTemplate views:SettingsPage}"
             Route="{x:Static nav:Routes.Settings}" />
+        <ShellContent
+            Title="{x:Static strings:AppResources.ModuleAuditLog}"
+            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            Route="{x:Static nav:Routes.AuditLog}" />
     </FlyoutItem>
 
 </Shell>

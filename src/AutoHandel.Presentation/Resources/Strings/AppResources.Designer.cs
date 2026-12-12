@@ -148,6 +148,15 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Dziennik zmian.
+        /// </summary>
+        public static string ModuleAuditLog {
+            get {
+                return ResourceManager.GetString("ModuleAuditLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Koszty i serwis.
         /// </summary>
         public static string ModuleCostsAndService {
@@ -247,11 +256,29 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Oddziały.
+        /// </summary>
+        public static string RecordsBranches {
+            get {
+                return ResourceManager.GetString("RecordsBranches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Marki.
         /// </summary>
         public static string RecordsBrands {
             get {
                 return ResourceManager.GetString("RecordsBrands", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ustawienia firmy.
+        /// </summary>
+        public static string RecordsCompanySettings {
+            get {
+                return ResourceManager.GetString("RecordsCompanySettings", resourceCulture);
             }
         }
         

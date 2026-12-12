@@ -20,5 +20,8 @@ public static class Routes
     public const string ServiceProviders = "service-providers";
     public const string CostCategories = "cost-categories";
     public const string TaxScenarios = "tax-scenarios";
+    public const string Branches = "branches";
+    public const string CompanySettings = "company-settings";
     public const string Settings = "settings";
+    public const string AuditLog = "audit-log";
 }

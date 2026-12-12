@@ -78,6 +78,15 @@
   <data name="RecordsTaxScenarios" xml:space="preserve">
     <value>Scenariusze podatkowe</value>
   </data>
+  <data name="RecordsBranches" xml:space="preserve">
+    <value>Oddziały</value>
+  </data>
+  <data name="RecordsCompanySettings" xml:space="preserve">
+    <value>Ustawienia firmy</value>
+  </data>
+  <data name="ModuleAuditLog" xml:space="preserve">
+    <value>Dziennik zmian</value>
+  </data>
   <data name="PlaceholderTitle" xml:space="preserve">
     <value>Moduł w przygotowaniu</value>
     <comment>Empty module page</comment>
