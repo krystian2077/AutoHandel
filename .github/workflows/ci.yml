@@ -27,7 +27,7 @@ jobs:
       # Windows authentication, no password, so this is not a secret.
       AUTOHANDEL_TEST_DB: Server=(localdb)\MSSQLLocalDB;Database=AutoHandel_Test;Trusted_Connection=True;TrustServerCertificate=True
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v4
         with:
