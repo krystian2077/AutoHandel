@@ -29,3 +29,4 @@ a newer ADR may supersede an older one and both are marked.
 | [022](0022-generic-forms-and-business-commands.md) | Generic record forms, explicit business commands | accepted |
 | [023](0023-git-workflow.md) | Git workflow: protected main, one PR per step | accepted |
 | [024](0024-scope-all-tables.md) | Lab scope covers all 33 tables | accepted |
+| [025](0025-linked-view-model-sources-in-tests.md) | View model base classes tested through linked source files | accepted |

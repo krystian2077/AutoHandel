@@ -1,5 +1,7 @@
 using AutoHandel.Application.Brands;
+using AutoHandel.Application.Common.Lists;
 using AutoHandel.Application.Common.Messaging;
+using AutoHandel.Application.Countries;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AutoHandel.Application;
@@ -12,12 +14,18 @@ public static class DependencyInjection
         // Singleton is safe: the dispatcher holds only the scope factory and creates a scope per call.
         services.AddSingleton<IDispatcher, Dispatcher>();
 
-        // Handlers are scoped: one instance per dispatcher call, together with the DbContext they use.
-        services.AddScoped<IQueryHandler<GetBrandListQuery, IReadOnlyList<BrandListItem>>, GetBrandListHandler>();
+        // Lists: the generic handler for each list item type; Infrastructure registers the matching IListQuery.
+        services.AddList<BrandListItem>();
+        services.AddList<CountryListItem>();
 
-        // Further handlers and validators follow the same pattern, for example:
+        // Command handlers and validators are registered one by one as the features arrive, for example:
         // services.AddScoped<ICommandHandler<PurchaseVehicleCommand, Result<int>>, PurchaseVehicleHandler>();
         // services.AddScoped<IValidator<PurchaseVehicleCommand>, PurchaseVehicleValidator>();
         return services;
     }
+
+    // The DI container cannot match IQueryHandler<GetListQuery<T>, PagedResult<T>> to GetListHandler<T>
+    // on its own (the type arguments differ in shape), so every list is registered with this one line.
+    private static void AddList<TItem>(this IServiceCollection services) =>
+        services.AddScoped<IQueryHandler<GetListQuery<TItem>, PagedResult<TItem>>, GetListHandler<TItem>>();
 }

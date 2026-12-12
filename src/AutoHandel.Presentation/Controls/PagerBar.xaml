@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bottom of every list: previous page, "Strona 2 z 7", next page. Buttons follow CanExecute of the commands. -->
+<ContentView
+    x:Class="AutoHandel.Presentation.Controls.PagerBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:base="clr-namespace:AutoHandel.Presentation.ViewModels.Base"
+    xmlns:strings="clr-namespace:AutoHandel.Presentation.Resources.Strings"
+    x:DataType="base:CollectionViewModel">
+
+    <HorizontalStackLayout HorizontalOptions="End" Spacing="{StaticResource SpacingM}">
+        <Button Command="{Binding PreviousPageCommand}" Text="{x:Static strings:AppResources.ListPrevious}" />
+        <Label Style="{StaticResource SecondaryText}" VerticalOptions="Center">
+            <Label.FormattedText>
+                <FormattedString>
+                    <Span Text="{x:Static strings:AppResources.ListPage}" />
+                    <Span Text=" " />
+                    <Span Text="{Binding Page}" />
+                    <Span Text=" " />
+                    <Span Text="{x:Static strings:AppResources.ListPageOf}" />
+                    <Span Text=" " />
+                    <Span Text="{Binding TotalPages}" />
+                </FormattedString>
+            </Label.FormattedText>
+        </Label>
+        <Button Command="{Binding NextPageCommand}" Text="{x:Static strings:AppResources.ListNext}" />
+    </HorizontalStackLayout>
+
+</ContentView>

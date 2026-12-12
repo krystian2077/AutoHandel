@@ -12,6 +12,9 @@ public abstract class ViewModelBase(IErrorHandler errorHandler) : INotifyPropert
 {
     private bool _isBusy;
 
+    /// <summary>Shared error handling, also for derived classes that run their own async work (lists).</summary>
+    protected IErrorHandler ErrorHandler { get; } = errorHandler;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>True while a long action runs; views show a spinner and disable buttons.</summary>
@@ -58,7 +61,7 @@ public abstract class ViewModelBase(IErrorHandler errorHandler) : INotifyPropert
         }
         catch (Exception ex)
         {
-            await errorHandler.HandleAsync(ex);
+            await ErrorHandler.HandleAsync(ex);
         }
         finally
         {

@@ -144,4 +144,55 @@
   <data name="ListRefresh" xml:space="preserve">
     <value>Odśwież</value>
   </data>
+  <data name="CountriesColumnCurrency" xml:space="preserve">
+    <value>Waluta</value>
+  </data>
+  <data name="CountriesColumnDutyRate" xml:space="preserve">
+    <value>Cło domyślne</value>
+  </data>
+  <data name="CountriesColumnIsoCode" xml:space="preserve">
+    <value>Kod ISO</value>
+  </data>
+  <data name="CountriesColumnName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="CountriesColumnZone" xml:space="preserve">
+    <value>Strefa</value>
+  </data>
+  <data name="ListClear" xml:space="preserve">
+    <value>Wyczyść</value>
+  </data>
+  <data name="ListError" xml:space="preserve">
+    <value>Nie udało się wczytać listy. Spróbuj odświeżyć.</value>
+  </data>
+  <data name="ListFilterAll" xml:space="preserve">
+    <value>Wszystkie</value>
+  </data>
+  <data name="ListNext" xml:space="preserve">
+    <value>Następna</value>
+  </data>
+  <data name="ListPage" xml:space="preserve">
+    <value>Strona</value>
+  </data>
+  <data name="ListPageOf" xml:space="preserve">
+    <value>z</value>
+  </data>
+  <data name="ListPrevious" xml:space="preserve">
+    <value>Poprzednia</value>
+  </data>
+  <data name="ListResults" xml:space="preserve">
+    <value>Wyników:</value>
+  </data>
+  <data name="ListSearchPlaceholder" xml:space="preserve">
+    <value>Szukaj…</value>
+  </data>
+  <data name="ZoneEfta" xml:space="preserve">
+    <value>EFTA/EOG</value>
+  </data>
+  <data name="ZoneEu" xml:space="preserve">
+    <value>UE</value>
+  </data>
+  <data name="ZoneOutsideEu" xml:space="preserve">
+    <value>Spoza UE</value>
+  </data>
 </root>

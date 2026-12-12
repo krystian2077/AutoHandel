@@ -5,6 +5,14 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Added
+- List engine (step 1.2): `CollectionViewModel<TItem>` (Template Method; search with a 300 ms delay that cancels the
+  previous query, filters, sorting by column, paging, loading and error state), `TableDescriptor<TItem>` (columns
+  named by lambdas, filters, page size) and the shared `DataListView` with `FilterBar` and `PagerBar`.
+- Application: `IListQuery<TItem>`, `GetListQuery<TItem>` and one generic `GetListHandler<TItem>` for every list.
+- Infrastructure: `ListQueryBase<TEntity, TItem>` (projection, search, filters, count, sort white list, page in one
+  SQL composition); brand and country lists on it, country list with a customs zone filter.
+- Tests: `AutoHandel.Presentation.Tests` for the list engine with linked source files (ADR-025); integration tests
+  for search, sorting, unknown sort column, paging, zone filter and query count.
 - Brand list (step 1.1): `GetBrandListQuery` → `GetBrandListHandler` → port `IBrandListQuery` → `BrandListQuery`
   (EF projection with `AsNoTracking`, model count as a subquery), `BrandsViewModel` and `BrandsPage` with
   `CollectionView` and an empty state; `AppearingBehavior` loads a list each time its page appears.

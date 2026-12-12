@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    The Presentation project is a MAUI app for Windows, which a plain net10.0 test project cannot reference.
+    The view model base classes and the commands use only .NET types (ObservableCollection, ICommand), so their
+    source files are compiled into this test project as links: the tests run exactly the code the app runs.
+    A file added here must not use MAUI types.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\src\AutoHandel.Presentation\ViewModels\Base\*.cs" Link="Linked\ViewModels\Base\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\AutoHandel.Presentation\Helpers\IErrorHandler.cs" Link="Linked\Helpers\IErrorHandler.cs" />
+    <Compile Include="..\..\src\AutoHandel.Presentation\Helpers\RelayCommand.cs" Link="Linked\Helpers\RelayCommand.cs" />
+    <Compile Include="..\..\src\AutoHandel.Presentation\Helpers\AsyncRelayCommand.cs" Link="Linked\Helpers\AsyncRelayCommand.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AutoHandel.Application\AutoHandel.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

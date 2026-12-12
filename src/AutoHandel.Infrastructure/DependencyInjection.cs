@@ -1,4 +1,7 @@
 using AutoHandel.Application.Abstractions;
+using AutoHandel.Application.Brands;
+using AutoHandel.Application.Common.Lists;
+using AutoHandel.Application.Countries;
 using AutoHandel.Infrastructure.Persistence;
 using AutoHandel.Infrastructure.Persistence.Interceptors;
 using AutoHandel.Infrastructure.Persistence.Queries;
@@ -26,8 +29,9 @@ public static class DependencyInjection
             (provider, options) => ConfigureDbContext(provider, options, connectionString));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        // Read-side ports (list queries): scoped, because they use the scoped DbContext.
-        services.AddScoped<IBrandListQuery, BrandListQuery>();
+        // Read side: one IListQuery per list (projection + search + sort white list), scoped like the DbContext.
+        services.AddScoped<IListQuery<BrandListItem>, BrandListQuery>();
+        services.AddScoped<IListQuery<CountryListItem>, CountryListQuery>();
 
         return services;
     }
