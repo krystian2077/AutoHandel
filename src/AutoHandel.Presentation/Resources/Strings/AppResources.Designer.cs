@@ -67,6 +67,33 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Kraj pochodzenia.
+        /// </summary>
+        public static string BrandsColumnCountry {
+            get {
+                return ResourceManager.GetString("BrandsColumnCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modele.
+        /// </summary>
+        public static string BrandsColumnModels {
+            get {
+                return ResourceManager.GetString("BrandsColumnModels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nazwa.
+        /// </summary>
+        public static string BrandsColumnName {
+            get {
+                return ResourceManager.GetString("BrandsColumnName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Wystąpił błąd.
         /// </summary>
         public static string ErrorTitle {
@@ -135,6 +162,24 @@ namespace AutoHandel.Presentation.Resources.Strings {
         public static string GroupTrade {
             get {
                 return ResourceManager.GetString("GroupTrade", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brak pozycji do wyświetlenia..
+        /// </summary>
+        public static string ListEmpty {
+            get {
+                return ResourceManager.GetString("ListEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Odśwież.
+        /// </summary>
+        public static string ListRefresh {
+            get {
+                return ResourceManager.GetString("ListRefresh", resourceCulture);
             }
         }
         

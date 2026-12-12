@@ -86,7 +86,7 @@
             Route="{x:Static nav:Routes.Locations}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsBrands}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:BrandsPage}"
             Route="{x:Static nav:Routes.Brands}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsModels}"

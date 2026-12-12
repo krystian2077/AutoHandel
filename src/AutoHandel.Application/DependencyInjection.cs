@@ -1,3 +1,4 @@
+using AutoHandel.Application.Brands;
 using AutoHandel.Application.Common.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,7 +12,10 @@ public static class DependencyInjection
         // Singleton is safe: the dispatcher holds only the scope factory and creates a scope per call.
         services.AddSingleton<IDispatcher, Dispatcher>();
 
-        // Handlers (scoped) and validators are registered here as the features arrive, for example:
+        // Handlers are scoped: one instance per dispatcher call, together with the DbContext they use.
+        services.AddScoped<IQueryHandler<GetBrandListQuery, IReadOnlyList<BrandListItem>>, GetBrandListHandler>();
+
+        // Further handlers and validators follow the same pattern, for example:
         // services.AddScoped<ICommandHandler<PurchaseVehicleCommand, Result<int>>, PurchaseVehicleHandler>();
         // services.AddScoped<IValidator<PurchaseVehicleCommand>, PurchaseVehicleValidator>();
         return services;

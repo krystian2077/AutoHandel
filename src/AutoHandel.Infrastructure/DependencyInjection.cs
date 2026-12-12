@@ -1,6 +1,7 @@
 using AutoHandel.Application.Abstractions;
 using AutoHandel.Infrastructure.Persistence;
 using AutoHandel.Infrastructure.Persistence.Interceptors;
+using AutoHandel.Infrastructure.Persistence.Queries;
 using AutoHandel.Infrastructure.Security;
 using AutoHandel.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,9 @@ public static class DependencyInjection
         services.AddDbContext<AutoHandelDbContext>(
             (provider, options) => ConfigureDbContext(provider, options, connectionString));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Read-side ports (list queries): scoped, because they use the scoped DbContext.
+        services.AddScoped<IBrandListQuery, BrandListQuery>();
 
         return services;
     }
