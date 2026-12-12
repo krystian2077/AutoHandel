@@ -1,0 +1,201 @@
+<div class="partpage"><div class="pline"></div><div class="pnum">Część III</div><h1 class="part">Dane</h1><div class="pdesc">Model danych 33 tabel: diagram rdzenia, pełna specyfikacja kolumn, konwencje nazewnictwa, klucze, indeksy, ograniczenia i skrypty SQL.</div></div>
+
+<h1 class="chapter"><span class="num">Rozdział 20</span>Model danych</h1>
+<p class="lead">Baza AutoHandel powstała w całości na pierwszy lab: 33 tabele (32 opisane tu i <code>CompanySetting</code>, ustawienia firmy w postaci klucz–wartość), w tym 9 bez kluczy obcych i 24 z kluczami obcymi, razem 46 kluczy obcych (wymagane minimum: 8 tabel, 4 z FK). Od wersji 1.1 laboratoria obejmują wszystkie tabele (ADR-024): listy wszystkich 33, formularze 32. Wyjątkiem jest <code>AuditLog</code>, którego wiersze tworzy tylko interceptor. Rdzeń 16 tabel opisany niżej pozostaje centrum logiki biznesowej. Baza jest źródłem prawdy: encje C# powstają z niej scaffoldem. Nazwy w tym rozdziale są polskie; w bazie są angielskie (<code>docs/NAMING.md</code>).</p>
+
+<h2>Diagram rdzenia (16 tabel)</h2>
+<figure>
+<svg viewBox="0 0 820 530" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="9.5">
+  <defs>
+    <marker id="erdA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker>
+    <style>.b{fill:#fff;stroke:#94A3B8;stroke-width:1}.h{fill:#1E3A8A}.hd{fill:#475569}.n{fill:#fff;font-weight:700;font-size:10.5px}.c{fill:#1A1D23}.pk{fill:#B45309;font-weight:700}.fk{fill:#2563EB;font-weight:600}.l{stroke:#64748B;stroke-width:1.1;fill:none;marker-end:url(#erdA)}</style>
+  </defs>
+  <!-- lines first -->
+  <path class="l" d="M105 130V78"/>
+  <path class="l" d="M220 165H192"/>
+  <path class="l" d="M305 120V78"/>
+  <path class="l" d="M380 120L462 78"/>
+  <path class="l" d="M420 180H392"/>
+  <path class="l" d="M505 120V78"/>
+  <path class="l" d="M590 126L655 78"/>
+  <path class="l" d="M590 150H618"/>
+  <path class="l" d="M590 226L618 228"/>
+  <path class="l" d="M105 320L218 250"/>
+  <path class="l" d="M190 486L238 272"/>
+  <path class="l" d="M290 320V272"/>
+  <path class="l" d="M305 420V458"/>
+  <path class="l" d="M385 420L452 458"/>
+  <path class="l" d="M445 320L372 272"/>
+  <path class="l" d="M505 405V458"/>
+  <path class="l" d="M640 320L392 262"/>
+  <path class="l" d="M705 320V258"/>
+  <path class="l" d="M790 345H808V8H505V18"/>
+  <!-- dictionaries (grey header) -->
+  <g><rect class="b" x="20" y="20" width="170" height="58" rx="5"/><rect class="hd" x="20" y="20" width="170" height="18" rx="5"/><text class="n" x="28" y="33">Marka</text><text class="pk" x="28" y="52">IdMarki</text><text class="c" x="28" y="67">Nazwa, KrajPochodzenia</text></g>
+  <g><rect class="b" x="220" y="20" width="170" height="58" rx="5"/><rect class="hd" x="220" y="20" width="170" height="18" rx="5"/><text class="n" x="228" y="33">Lokalizacja</text><text class="pk" x="228" y="52">IdLokalizacji</text><text class="c" x="228" y="67">Nazwa, Miasto, Pojemnosc</text></g>
+  <g><rect class="b" x="420" y="20" width="170" height="58" rx="5"/><rect class="hd" x="420" y="20" width="170" height="18" rx="5"/><text class="n" x="428" y="33">Klient</text><text class="pk" x="428" y="52">IdKlienta</text><text class="c" x="428" y="67">CzyFirma, Nip, NumerVatUe</text></g>
+  <g><rect class="b" x="620" y="20" width="170" height="58" rx="5"/><rect class="hd" x="620" y="20" width="170" height="18" rx="5"/><text class="n" x="628" y="33">Kraj</text><text class="pk" x="628" y="52">IdKraju</text><text class="c" x="628" y="67">KodIso, Strefa, StawkaCla</text></g>
+  <g><rect class="b" x="620" y="120" width="170" height="58" rx="5"/><rect class="hd" x="620" y="120" width="170" height="18" rx="5"/><text class="n" x="628" y="133">ZrodloZakupu</text><text class="pk" x="628" y="152">IdZrodla</text><text class="c" x="628" y="167">Nazwa, Typ, ProwizjaProcent</text></g>
+  <g><rect class="b" x="620" y="200" width="170" height="58" rx="5"/><rect class="hd" x="620" y="200" width="170" height="18" rx="5"/><text class="n" x="628" y="213">ScenariuszPodatkowy</text><text class="pk" x="628" y="232">IdScenariusza</text><text class="c" x="628" y="247">Kod (Z1–Z9, S1–S5), flagi</text></g>
+  <g><rect class="b" x="220" y="460" width="170" height="58" rx="5"/><rect class="hd" x="220" y="460" width="170" height="18" rx="5"/><text class="n" x="228" y="473">KategoriaKosztu</text><text class="pk" x="228" y="492">IdKategorii</text><text class="c" x="228" y="507">Nazwa, CzyPodatek</text></g>
+  <g><rect class="b" x="420" y="460" width="170" height="58" rx="5"/><rect class="hd" x="420" y="460" width="170" height="18" rx="5"/><text class="n" x="428" y="473">Uslugodawca</text><text class="pk" x="428" y="492">IdUslugodawcy</text><text class="c" x="428" y="507">Nazwa, Specjalizacja</text></g>
+  <!-- FK tables (blue header) -->
+  <g><rect class="b" x="20" y="130" width="170" height="72" rx="5"/><rect class="h" x="20" y="130" width="170" height="18" rx="5"/><text class="n" x="28" y="143">Model</text><text class="pk" x="28" y="162">IdModelu</text><text class="fk" x="28" y="177">IdMarki → Marka</text><text class="c" x="28" y="192">Nazwa, Generacja, Nadwozie</text></g>
+  <g><rect class="b" x="220" y="120" width="170" height="152" rx="5" stroke-width="1.8" stroke="#1E3A8A"/><rect class="h" x="220" y="120" width="170" height="18" rx="5"/><text class="n" x="228" y="133">Pojazd</text><text class="pk" x="228" y="152">IdPojazdu</text><text class="fk" x="228" y="167">IdModelu → Model</text><text class="fk" x="228" y="182">IdLokalizacji → Lokalizacja</text><text class="fk" x="228" y="197">IdWlasciciela → Klient (komis)</text><text class="c" x="228" y="214">Vin (UQ), Rocznik, Przebieg</text><text class="c" x="228" y="229">PojemnoscCm3, RodzajNapedu</text><text class="c" x="228" y="244">Status, CenaWystawienia</text><text class="c" x="228" y="259">CzyKomis, ProwizjaKomisu</text></g>
+  <g><rect class="b" x="420" y="120" width="170" height="122" rx="5"/><rect class="h" x="420" y="120" width="170" height="18" rx="5"/><text class="n" x="428" y="133">Zakup</text><text class="pk" x="428" y="152">IdZakupu</text><text class="fk" x="428" y="167">IdPojazdu → Pojazd</text><text class="fk" x="428" y="182">IdSprzedajacego → Klient</text><text class="fk" x="428" y="197">IdZrodla → ZrodloZakupu</text><text class="fk" x="428" y="212">IdKraju → Kraj</text><text class="fk" x="428" y="227">IdScenariusza → Scenariusz</text></g>
+  <g><rect class="b" x="20" y="320" width="170" height="72" rx="5"/><rect class="h" x="20" y="320" width="170" height="18" rx="5"/><text class="n" x="28" y="333">ZdjeciePojazdu</text><text class="pk" x="28" y="352">IdZdjecia</text><text class="fk" x="28" y="367">IdPojazdu → Pojazd</text><text class="c" x="28" y="382">Sciezka, Kolejnosc, CzyGlowne</text></g>
+  <g><rect class="b" x="20" y="460" width="170" height="58" rx="5"/><rect class="h" x="20" y="460" width="170" height="18" rx="5"/><text class="n" x="28" y="473">HistoriaCeny</text><text class="fk" x="28" y="492">IdPojazdu → Pojazd</text><text class="c" x="28" y="507">CenaPoprzednia, CenaNowa</text></g>
+  <g><rect class="b" x="220" y="320" width="170" height="100" rx="5"/><rect class="h" x="220" y="320" width="170" height="18" rx="5"/><text class="n" x="228" y="333">Koszt</text><text class="pk" x="228" y="352">IdKosztu</text><text class="fk" x="228" y="367">IdPojazdu → Pojazd</text><text class="fk" x="228" y="382">IdKategorii → Kategoria</text><text class="fk" x="228" y="397">IdUslugodawcy (opc.)</text><text class="c" x="228" y="412">KwotaNetto, Vat, CzyPlanowany</text></g>
+  <g><rect class="b" x="420" y="320" width="170" height="85" rx="5"/><rect class="h" x="420" y="320" width="170" height="18" rx="5"/><text class="n" x="428" y="333">ZadanieSerwisowe</text><text class="pk" x="428" y="352">IdZadania</text><text class="fk" x="428" y="367">IdPojazdu → Pojazd</text><text class="fk" x="428" y="382">IdUslugodawcy → Usługodawca</text><text class="c" x="428" y="397">Priorytet, Status, Termin</text></g>
+  <g><rect class="b" x="620" y="320" width="170" height="100" rx="5"/><rect class="h" x="620" y="320" width="170" height="18" rx="5"/><text class="n" x="628" y="333">DokumentSprzedazy</text><text class="pk" x="628" y="352">IdDokumentu</text><text class="fk" x="628" y="367">IdPojazdu → Pojazd</text><text class="fk" x="628" y="382">IdNabywcy → Klient</text><text class="fk" x="628" y="397">IdScenariusza → Scenariusz</text><text class="c" x="628" y="412">Numer (UQ), CenaBrutto, Ksef</text></g>
+  <!-- legend -->
+  <rect x="620" y="455" width="12" height="10" fill="#475569"/><text class="c" x="638" y="464">słownik (bez FK)</text>
+  <rect x="620" y="473" width="12" height="10" fill="#1E3A8A"/><text class="c" x="638" y="482">tabela z kluczami obcymi</text>
+  <text class="pk" x="620" y="500">PK</text><text class="c" x="638" y="500">klucz główny</text>
+  <text class="fk" x="620" y="515">FK</text><text class="c" x="638" y="515">→ wskazuje tabelę nadrzędną</text>
+</svg>
+<figcaption>Rys. 6. Diagram encji rdzenia. Strzałka biegnie od tabeli podrzędnej (strona „wiele”) do nadrzędnej (strona „jeden”). Pojazd jest centrum modelu: 6 tabel wskazuje na niego bezpośrednio.</figcaption>
+</figure>
+
+<h2>Konwencje</h2>
+<table class="plain">
+  <thead><tr><th style="width:28%">Element</th><th>Zasada</th><th style="width:28%">Przykład</th></tr></thead>
+  <tbody>
+    <tr><td>Nazwy tabel</td><td>liczba pojedyncza, PascalCase, po polsku bez polskich znaków; nazwy inne niż w projekcie wykładowym</td><td><code>DokumentSprzedazy</code></td></tr>
+    <tr><td>Klucz główny</td><td><code>Id&lt;Tabela&gt;</code>, <code>int IDENTITY(1,1)</code></td><td><code>IdPojazdu</code></td></tr>
+    <tr><td>Klucz obcy</td><td><code>Id&lt;Rola&gt;</code>; nazwa roli, gdy tabela wskazuje Klienta kilka razy</td><td><code>IdNabywcy</code>, <code>IdSprzedajacego</code></td></tr>
+    <tr><td>Kolumny techniczne</td><td>w każdej tabeli: <code>CzyAktywny bit DEFAULT 1</code>, <code>DataUtworzenia</code>, <code>DataZmiany</code> (<code>datetime2(0)</code>); w edytowanych współbieżnie <code>Wersja rowversion</code></td><td>—</td></tr>
+    <tr><td>Kwoty</td><td><code>decimal(12,2)</code>; kursy <code>decimal(12,6)</code> (od skryptu <code>db/101</code>: NBP podaje jena z 6 miejscami, przy 4 błąd wynosił ok. 56 zł na auto); procenty <code>decimal(5,2)</code></td><td><code>CenaPLN</code>, <code>KursNBP</code></td></tr>
+    <tr><td>Daty</td><td><code>date</code> dla dat biznesowych, <code>datetime2(0)</code> dla znaczników czasu (UTC)</td><td><code>DataZakupu</code></td></tr>
+    <tr><td>Wartości logiczne</td><td><code>bit NOT NULL</code> z prefiksem <code>Czy</code></td><td><code>CzyKomis</code></td></tr>
+    <tr><td>Słowniki stałe w kodzie</td><td><code>tinyint</code> + CHECK, mapowane na <code>enum</code> w C#</td><td><code>Status</code> (1–8)</td></tr>
+    <tr><td>Ograniczenia</td><td><code>PK_Tabela</code>, <code>FK_Podrzedna_Nadrzedna</code>, <code>UQ_Tabela_Kolumna</code>, <code>IX_Tabela_Kolumny</code>, <code>CK_Tabela_Regula</code>, <code>DF_Tabela_Kolumna</code></td><td><code>FK_Zakup_Pojazd</code></td></tr>
+    <tr><td>Usuwanie</td><td>miękkie (<code>CzyAktywny = 0</code>); klucze obce <code>ON DELETE NO ACTION</code>; kaskada tylko dla zdjęć i historii ceny</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h2>Słowniki rdzenia (bez kluczy obcych)</h2>
+<table>
+  <thead><tr><th style="width:20%">Tabela</th><th>Kolumny</th></tr></thead>
+  <tbody>
+    <tr><td>Marka</td><td>IdMarki, Nazwa (UQ), KrajPochodzenia</td></tr>
+    <tr><td>Kraj</td><td>IdKraju, Nazwa, KodIso (UQ, char(2)), Strefa (UE, EFTA/EOG, poza UE), KodWaluty (char(3)), StawkaClaDomyslna, CzyUmowaPreferencyjna, CzyRuchLewostronny, TypowyTransport, KosztTransportuSzac, CzasDostawyDni</td></tr>
+    <tr><td>Lokalizacja</td><td>IdLokalizacji, Nazwa (plac, garaż, lakiernia, port), Miasto, Ulica, Pojemnosc, IdOddzialu (jedyny klucz obcy dodany w pełnej wersji)</td></tr>
+    <tr><td>Klient</td><td>IdKlienta, CzyFirma, Imie, Nazwisko, NazwaFirmy, Nip, NumerVatUe, Pesel (szyfrowany), Kraj, Telefon, Email, Miasto, Ulica, KodPocztowy, ZgodaRodo, DataZgody. Jedna tabela dla kupujących, sprzedających i właścicieli aut w komisie</td></tr>
+    <tr><td>ZrodloZakupu</td><td>IdZrodla, Nazwa (mobile.de, Otomoto, USS, Copart, dealer, prywatnie), Typ (portal, aukcja, dealer, prywatny), ProwizjaProcent, Adres www</td></tr>
+    <tr><td>Uslugodawca</td><td>IdUslugodawcy, Nazwa, Specjalizacja (mechanik, lakiernik, detailing, transport, agencja celna, tłumacz), Nip, Telefon, Email, Miasto, Ocena (1–5)</td></tr>
+    <tr><td>KategoriaKosztu</td><td>IdKategorii, Nazwa (transport, cło, akcyza, PCC, naprawa, detailing, rejestracja, opłata aukcyjna), CzyPodatek, CzyWliczanaDoMarzy, Kolejnosc</td></tr>
+    <tr><td>ScenariuszPodatkowy</td><td>IdScenariusza, Kod (UQ, Z1–Z9, S1–S5), Nazwa, Rodzaj (zakup, sprzedaż), CzyClo, CzyAkcyza, CzyPcc, CzyVatImportowy, CzyOdliczenieVat, StawkaVat, CzyMarza, CzyWymagaVatUe, Uwagi</td></tr>
+  </tbody>
+</table>
+
+<h2>Tabele rdzenia z kluczami obcymi</h2>
+<table>
+  <thead><tr><th style="width:17%">Tabela</th><th style="width:25%">Klucze obce</th><th>Kolumny</th></tr></thead>
+  <tbody>
+    <tr><td>Model</td><td>Marka</td><td>IdModelu, Nazwa, Generacja, TypNadwozia, RokOd, RokDo</td></tr>
+    <tr><td>Pojazd</td><td>Model, Lokalizacja, Klient (właściciel przy komisie, opcjonalny)</td><td>IdPojazdu, Vin (UQ), Rocznik, Przebieg, PojemnoscCm3, RodzajNapedu (benzyna, diesel, HEV, PHEV, BEV), MocKM, Kolor, Wyposazenie, Opis, LiczbaKluczykow, CzyNowy, CzyZarejestrowanyWPL, Status, CenaRynkowaPL, CenaWystawienia, CenaMinimalna, BudzetPrzygotowania, HistoriaPrzebiegOk, HistoriaSzkody, DataPrzyjecia, DataWjazduDoPL, CzyKomis, KwotaDlaWlasciciela, ProwizjaKomisu, Wersja</td></tr>
+    <tr><td>Zakup</td><td>Pojazd, Klient (sprzedający), ZrodloZakupu, Kraj, ScenariuszPodatkowy</td><td>IdZakupu, Numer (UQ), DataZakupu, NumerDokumentuSprzedawcy, CenaWWalucie, KodWaluty, KursNBP, DataKursu, CenaPLN, VatNaliczony, Clo, Akcyza, Pcc, VatImportowy, CzyDowodPochodzenia, TerminAkcyzy, TerminRejestracji</td></tr>
+    <tr><td>Koszt</td><td>Pojazd, KategoriaKosztu, Uslugodawca (opcjonalny), ZadanieSerwisowe (opcjonalne)</td><td>IdKosztu, Data, Typ (część, robocizna, usługa, opłata), Ilosc, KwotaNetto, Vat, KodWaluty, KursNBP, CzyFakturaVat, CzyOdliczenieVat, CzyPlanowany, Opis, ZdjecieDokumentu</td></tr>
+    <tr><td>ZadanieSerwisowe</td><td>Pojazd, Uslugodawca</td><td>IdZadania, Opis, Typ (usterka, naprawa, detailing, przeróbka), Priorytet, Status, KosztPlanowany, KosztRzeczywisty, TerminPlan, DataWykonania</td></tr>
+    <tr><td>DokumentSprzedazy</td><td>Pojazd, Klient (nabywca), ScenariuszPodatkowy</td><td>IdDokumentu, Numer (UQ), Rodzaj (faktura, faktura VAT-marża, umowa), DataSprzedazy, CenaBrutto, Netto, Vat, Marza, KodWaluty, KursNBP, FormaPlatnosci, TerminPlatnosci, CzyZaplacono, StatusKsef, NumerKsef, DataWyslaniaKsef, Wersja</td></tr>
+    <tr><td>ZdjeciePojazdu</td><td>Pojazd</td><td>IdZdjecia, Sciezka, Miniatura, Kolejnosc, CzyGlowne, CzyUszkodzenie, Opis</td></tr>
+    <tr><td>HistoriaCeny</td><td>Pojazd</td><td>IdZmiany, Data, CenaPoprzednia, CenaNowa, Powod, IdUzytkownika</td></tr>
+  </tbody>
+</table>
+
+<h2>Tabele pełnej wersji (etapy 6–9)</h2>
+<table>
+  <thead><tr><th style="width:17%">Tabela</th><th style="width:23%">Klucze obce</th><th>Kolumny i cel</th></tr></thead>
+  <tbody>
+    <tr><td>Oddzial</td><td>—</td><td>IdOddzialu, Nazwa, Nip, Adres, PrefiksNumeracji. Kilka placów lub firm w jednej bazie</td></tr>
+    <tr><td>UstawienieFirmy (<code>CompanySetting</code>)</td><td>—</td><td>Klucz (UQ), Wartość, Opis. Dane firmy do dokumentów i parametry aplikacji (np. domyślny oddział) bez nowej tabeli na każde ustawienie; tabela dodana w fazie 0 jako 33.</td></tr>
+    <tr><td>Uzytkownik</td><td>Oddzial</td><td>IdUzytkownika, Login (UQ), HashHasla, Rola, Uprawnienia (lista kodów), CzyZablokowany, NieudaneLogowania, OstatnieLogowanie</td></tr>
+    <tr><td>DziennikZmian</td><td>Uzytkownik</td><td>IdWpisu, Czas, Tabela, IdRekordu, Operacja (I/U/D), WartosciPrzed (JSON), WartosciPo (JSON), IdKorelacji</td></tr>
+    <tr><td>EtapRejestracji</td><td>Pojazd</td><td>IdEtapu, Etap (tłumaczenie, badanie techniczne, akcyza, rejestracja czasowa, stała), Status, Termin, DataWykonania, Koszt</td></tr>
+    <tr><td>Zalacznik</td><td>Pojazd</td><td>IdZalacznika, Typ (skan dowodu, raport historii, umowa, SAD, AKC-U), Sciezka, NazwaPliku, Rozmiar, DataDodania</td></tr>
+    <tr><td>Rezerwacja</td><td>Pojazd, Klient</td><td>IdRezerwacji, DataOd, DataDo, Zaliczka, CzyZwrotna, Status</td></tr>
+    <tr><td>Wydarzenie</td><td>Pojazd, Klient, Uzytkownik (opcjonalnie)</td><td>IdWydarzenia, Typ (jazda próbna, odbiór, transport, oględziny), Start, Koniec, Opis, Status</td></tr>
+    <tr><td>Zapytanie</td><td>Klient</td><td>IdZapytania, Marka, Model, RokOd, BudzetDo, PrzebiegDo, RodzajNapedu, Status, DataZapytania. Dopasowanie aut do potrzeb klienta</td></tr>
+    <tr><td>Zamiana</td><td>DokumentSprzedazy, Zakup</td><td>IdZamiany, WartoscRozliczenia, Doplata. Sprzedaż z autem klienta w rozliczeniu</td></tr>
+    <tr><td>Reklamacja</td><td>DokumentSprzedazy, Klient</td><td>IdReklamacji, DataZgloszenia, Opis, Podstawa (rękojmia, gwarancja), Status, KosztRozpatrzenia, Decyzja</td></tr>
+    <tr><td>Rozrachunek</td><td>Klient lub Uslugodawca, Pojazd</td><td>IdRozrachunku, Strona (należność, zobowiązanie), Kwota, KodWaluty, Termin, DokumentZrodlowy, CzyRozliczony</td></tr>
+    <tr><td>Platnosc</td><td>Rozrachunek</td><td>IdPlatnosci, Data, Kwota, Forma (gotówka, przelew, karta), CzyZaliczka, Opis</td></tr>
+    <tr><td>OperacjaKasowa</td><td>Oddzial, Uzytkownik</td><td>IdOperacji, Data, Rodzaj (KP, KW), Kwota, Tytul, Numer. Raport kasowy</td></tr>
+    <tr><td>KosztStaly</td><td>Oddzial, KategoriaKosztu</td><td>IdKosztuStalego, Nazwa, KwotaMiesieczna, MetodaRozkladu (na auto, na dzień postoju), OdDnia, DoDnia</td></tr>
+    <tr><td>CelSprzedazowy</td><td>Oddzial</td><td>IdCelu, Rok, Miesiac, LiczbaAut, ZyskDocelowy</td></tr>
+    <tr><td>Powiadomienie</td><td>Uzytkownik</td><td>IdPowiadomienia, Typ, Tresc, Link, CzyPrzeczytane, CzyEmail, DataUtworzenia</td></tr>
+  </tbody>
+</table>
+<p>Kolumny techniczne (<code>CzyAktywny</code>, <code>DataUtworzenia</code>, <code>DataZmiany</code>) są w każdej tabeli i nie są powtarzane w zestawieniach. <code>Rozrachunek</code> wskazuje Klienta albo Usługodawcę: dwie kolumny opcjonalne i ograniczenie CHECK, że dokładnie jedna jest wypełniona.</p>
+
+<h2>Klucze unikalne i indeksy</h2>
+<table class="plain">
+  <thead><tr><th style="width:38%">Indeks</th><th>Po co</th></tr></thead>
+  <tbody>
+    <tr><td><code>UQ_Pojazd_Vin</code> (filtrowany <code>WHERE CzyAktywny = 1</code>)</td><td>jeden aktywny pojazd na VIN; usunięte nie blokują ponownego przyjęcia</td></tr>
+    <tr><td><code>IX_Pojazd_Status_DataPrzyjecia</code></td><td>kokpit, magazyn, wiek stanu 0–30/31–60/61–90/90+</td></tr>
+    <tr><td><code>UQ_Zakup_Numer</code>, <code>UQ_DokumentSprzedazy_Numer</code></td><td>unikalna numeracja dokumentów</td></tr>
+    <tr><td><code>IX_Koszt_IdPojazdu</code>, <code>IX_Zakup_IdPojazdu</code></td><td>szybkie sumy kosztów na karcie auta</td></tr>
+    <tr><td><code>IX_DokumentSprzedazy_DataSprzedazy</code></td><td>raport miesięczny i analityka</td></tr>
+    <tr><td><code>IX_Klient_Nip</code>, <code>IX_Klient_Nazwisko</code></td><td>wyszukiwanie klienta w polu wyboru</td></tr>
+    <tr><td>indeks na każdym kluczu obcym</td><td>SQL Server nie tworzy ich sam; złączenia i filtrowanie po relacjach</td></tr>
+  </tbody>
+</table>
+
+<h2>Ograniczenia CHECK</h2>
+<ul>
+  <li><code>CK_Pojazd_Status</code>: <code>Status BETWEEN 1 AND 8</code>; <code>CK_Pojazd_Rocznik</code>: <code>Rocznik BETWEEN 1950 AND YEAR(GETDATE()) + 1</code>.</li>
+  <li><code>CK_Pojazd_Vin</code>: długość 17 znaków i brak liter I, O, Q (<code>Vin NOT LIKE '%[IOQ]%'</code>).</li>
+  <li><code>CK_Pojazd_Ceny</code>: <code>CenaMinimalna &lt;= CenaWystawienia</code>; kwoty nieujemne.</li>
+  <li><code>CK_Pojazd_Komis</code>: gdy <code>CzyKomis = 1</code>, to <code>IdWlasciciela IS NOT NULL</code>.</li>
+  <li><code>CK_Klient_Rodzaj</code>: firma ma <code>NazwaFirmy</code>, osoba ma <code>Nazwisko</code>.</li>
+  <li><code>CK_Kraj_KodIso</code>: <code>LEN(KodIso) = 2</code>; <code>CK_Zakup_Kurs</code>: <code>KursNBP &gt; 0</code>.</li>
+  <li><code>CK_ScenariuszPodatkowy_Kod</code>: <code>Kod LIKE '[ZS][1-9]'</code>.</li>
+</ul>
+<p>Ograniczenia w bazie to ostatnia linia obrony. Te same reguły sprawdza wcześniej domena (obiekty wartości, maszyna stanów) i walidacja formularza, więc użytkownik dostaje czytelny komunikat, zanim zapytanie trafi do bazy.</p>
+
+<h2>Przykład skryptu</h2>
+<pre><span class="k">CREATE TABLE</span> dbo.Pojazd (
+    IdPojazdu        <span class="t">int</span> <span class="k">IDENTITY</span>(1,1) <span class="k">NOT NULL</span>,
+    IdModelu         <span class="t">int</span> <span class="k">NOT NULL</span>,
+    IdLokalizacji    <span class="t">int</span> <span class="k">NOT NULL</span>,
+    IdWlasciciela    <span class="t">int</span> <span class="k">NULL</span>,                       <span class="c">-- właściciel auta w komisie</span>
+    Vin              <span class="t">char</span>(17) <span class="k">NOT NULL</span>,
+    Rocznik          <span class="t">smallint</span> <span class="k">NOT NULL</span>,
+    Przebieg         <span class="t">int</span> <span class="k">NOT NULL</span>,
+    PojemnoscCm3     <span class="t">int</span> <span class="k">NULL</span>,
+    RodzajNapedu     <span class="t">tinyint</span> <span class="k">NOT NULL</span>,
+    Status           <span class="t">tinyint</span> <span class="k">NOT NULL CONSTRAINT</span> DF_Pojazd_Status <span class="k">DEFAULT</span> 1,
+    CenaWystawienia  <span class="t">decimal</span>(12,2) <span class="k">NULL</span>,
+    CenaMinimalna    <span class="t">decimal</span>(12,2) <span class="k">NULL</span>,
+    CzyKomis         <span class="t">bit</span> <span class="k">NOT NULL CONSTRAINT</span> DF_Pojazd_CzyKomis <span class="k">DEFAULT</span> 0,
+    CzyAktywny       <span class="t">bit</span> <span class="k">NOT NULL CONSTRAINT</span> DF_Pojazd_CzyAktywny <span class="k">DEFAULT</span> 1,
+    DataUtworzenia   <span class="t">datetime2</span>(0) <span class="k">NOT NULL CONSTRAINT</span> DF_Pojazd_DataUtw <span class="k">DEFAULT</span> SYSUTCDATETIME(),
+    DataZmiany       <span class="t">datetime2</span>(0) <span class="k">NULL</span>,
+    Wersja           <span class="t">rowversion</span>,
+    <span class="k">CONSTRAINT</span> PK_Pojazd <span class="k">PRIMARY KEY</span> (IdPojazdu),
+    <span class="k">CONSTRAINT</span> FK_Pojazd_Model <span class="k">FOREIGN KEY</span> (IdModelu) <span class="k">REFERENCES</span> dbo.Model (IdModelu),
+    <span class="k">CONSTRAINT</span> FK_Pojazd_Lokalizacja <span class="k">FOREIGN KEY</span> (IdLokalizacji) <span class="k">REFERENCES</span> dbo.Lokalizacja (IdLokalizacji),
+    <span class="k">CONSTRAINT</span> FK_Pojazd_Klient <span class="k">FOREIGN KEY</span> (IdWlasciciela) <span class="k">REFERENCES</span> dbo.Klient (IdKlienta),
+    <span class="k">CONSTRAINT</span> CK_Pojazd_Status <span class="k">CHECK</span> (Status <span class="k">BETWEEN</span> 1 <span class="k">AND</span> 8),
+    <span class="k">CONSTRAINT</span> CK_Pojazd_Vin <span class="k">CHECK</span> (<span class="k">LEN</span>(Vin) = 17 <span class="k">AND</span> Vin <span class="k">NOT LIKE</span> <span class="s">'%[IOQ]%'</span>),
+    <span class="k">CONSTRAINT</span> CK_Pojazd_Komis <span class="k">CHECK</span> (CzyKomis = 0 <span class="k">OR</span> IdWlasciciela <span class="k">IS NOT NULL</span>)
+);
+<span class="k">CREATE UNIQUE INDEX</span> UQ_Pojazd_Vin <span class="k">ON</span> dbo.Pojazd (Vin) <span class="k">WHERE</span> CzyAktywny = 1;</pre>
+
+<h2>Skrypty bazy</h2>
+<table>
+  <thead><tr><th style="width:24%">Plik</th><th>Zawartość</th></tr></thead>
+  <tbody>
+    <tr><td><code>db/001_schema.sql</code></td><td>wszystkie 33 tabele, 46 kluczy obcych, indeksy, CHECK; idempotentny (<code>IF OBJECT_ID(...) IS NULL</code>); generowany przez <code>db/generate_schema.py</code></td></tr>
+    <tr><td><code>db/002_reference_data.sql</code></td><td>scenariusze Z1–Z9 i S1–S5, 15 krajów importu ze strefą, walutą i stawką cła, kategorie kosztów, popularne marki i modele, źródła zakupu, oddział i użytkownik administratora</td></tr>
+    <tr><td><code>db/003_demo_data.sql</code></td><td>dane demo: 11 aut we wszystkich 8 statusach, 8 klientów, zakupy Z2–Z8 z prawdziwymi kursami NBP, komis, sprzedaże S1/S2, koszty, zadania serwisowe, zdjęcia, historia ceny, rezerwacja; od fazy 4 skrypt obciążeniowy z 10 000 aut do testów wydajności</td></tr>
+    <tr><td><code>db/004_views.sql</code></td><td>(planowany) widoki raportowe (zysk na aucie, wiek stanu, ranking źródeł) dla analityki</td></tr>
+    <tr><td><code>db/101_widen_exchange_rates.sql</code></td><td>kursy walut <code>decimal(10,4)</code> → <code>decimal(12,6)</code>; kolejność na nowej bazie: 001, 002, 101, 003</td></tr>
+    <tr><td><code>db/102_customer_pesel_hash.sql</code></td><td>(faza 2) kolumna <code>PeselHash varbinary(32)</code> z indeksem do wyszukiwania po PESEL (ADR-018)</td></tr>
+    <tr><td><code>db/check_schema.sql</code></td><td>kontrola tylko do odczytu: liczba tabel, kluczy obcych i indeksów</td></tr>
+    <tr><td><code>db/1xx_*.sql</code></td><td>późniejsze zmiany schematu, numerowane i nigdy nie edytowane po wydaniu; po każdej zmianie ponowny scaffold</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">Cykl zmiany schematu</span><p>1) nowy skrypt <code>db/1xx_opis.sql</code> w DataGrip, 2) uruchomienie na bazie dev, 3) <code>dotnet ef dbcontext scaffold ... --force</code>, 4) uzupełnienie konfiguracji w <code>OnModelCreatingPartial</code> i zachowania w <code>*.Zachowanie.cs</code>, 5) testy integracyjne na LocalDB, które odtwarzają bazę ze wszystkich skryptów po kolei.</p></div>

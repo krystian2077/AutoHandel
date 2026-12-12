@@ -1,0 +1,137 @@
+<h1 class="chapter"><span class="num">Rozdział 17</span>Zagadnienia przekrojowe</h1>
+<p class="lead">Zagadnienia przekrojowe dotyczą każdej warstwy naraz: błędy, logowanie, bezpieczeństwo, transakcje, konfiguracja, wydajność i asynchroniczność. Każde ma jedno miejsce w kodzie i jedną regułę, więc nie rozlewa się po widokach i handlerach.</p>
+
+<h2>Obsługa błędów</h2>
+<p>System rozróżnia trzy rodzaje problemów i każdy obsługuje inaczej:</p>
+<table>
+  <thead><tr><th style="width:22%">Rodzaj</th><th style="width:30%">Przykład</th><th style="width:24%">Mechanizm</th><th>Co widzi użytkownik</th></tr></thead>
+  <tbody>
+    <tr><td>Błąd walidacji</td><td>pusty VIN, cena ujemna, NIP z błędną sumą kontrolną</td><td>FluentValidation w dekoratorze, <code>INotifyDataErrorInfo</code> w VM</td><td>czerwona ramka i komunikat pod polem, przycisk Zapisz nieaktywny</td></tr>
+    <tr><td>Błąd biznesowy</td><td>sprzedaż auta w statusie Okazja, gotówka powyżej 15 000 zł B2B</td><td><code>Wynik.Porazka(Blad)</code>, bez wyjątku</td><td>komunikat w pasku powiadomień z wyjaśnieniem i sugestią</td></tr>
+    <tr><td>Awaria techniczna</td><td>brak połączenia z SQL Server, timeout API NBP</td><td>wyjątek, łapany centralnie</td><td>okno z przyjaznym opisem, kodem błędu i przyciskiem Spróbuj ponownie</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><b>Globalny handler</b> w <code>App.xaml.cs</code> podpina <code>AppDomain.UnhandledException</code> i <code>TaskScheduler.UnobservedTaskException</code>. <code>AsyncRelayCommand</code> łapie wyjątki komend i przekazuje je do <code>IObslugaBledow</code>, więc żaden błąd nie zamyka aplikacji bez śladu.</li>
+  <li><b>Kod błędu</b> ma postać <code>AH-20261210-7F3A</code> (data i skrót identyfikatora korelacji). Użytkownik podaje go przy zgłoszeniu, a w logu jest pełny stos wywołań.</li>
+  <li><b>Zasada:</b> wyjątków nie używamy do sterowania przepływem. Nie łapiemy <code>Exception</code> w środku logiki, tylko na granicy (komenda, handler integracji).</li>
+</ul>
+
+<h2>Logowanie</h2>
+<p>Serilog z wyjściem do pliku dziennego (<code>%LocalAppData%\AutoHandel\logi\ah-.log</code>, przechowywanie 30 dni) i do okna debugowania. Logi są ustrukturyzowane (<code>Log.Information("Zakup {Numer} pojazdu {IdPojazdu}", numer, id)</code>), mają identyfikator korelacji przypadku użycia i nigdy nie zawierają haseł, PESEL ani pełnych numerów dokumentów tożsamości. Poziomy: Debug (dev), Information (operacje biznesowe), Warning (ponowienia API, wolne zapytania powyżej 500 ms), Error (awarie).</p>
+
+<h2>Bezpieczeństwo</h2>
+<table>
+  <thead><tr><th style="width:24%">Obszar</th><th>Rozwiązanie</th></tr></thead>
+  <tbody>
+    <tr><td>Hasła</td><td>PBKDF2 z <code>System.Security.Cryptography</code> (<code>Rfc2898DeriveBytes.Pbkdf2</code>, SHA-256, 600 000 iteracji, sól 16 bajtów, klucz 32 bajty). Porównanie przez <code>CryptographicOperations.FixedTimeEquals</code>. Format zapisu: <code>v1$iteracje$sól$hash</code>, więc da się podnieść parametry bez migracji.</td></tr>
+    <tr><td>Uprawnienia</td><td>Uprawnienie na akcję (np. <code>Pojazd.Kup</code>, <code>Dokument.Wystaw</code>, <code>Raport.Finanse</code>), role to zestawy uprawnień. Sprawdza je dekorator autoryzacji w aplikacji, a UI jedynie ukrywa przyciski. Ukrycie przycisku nie jest zabezpieczeniem.</td></tr>
+    <tr><td>Sekrety</td><td>Token KSeF, hasło SMTP i klucz GUS w <code>SecureStorage</code> (Windows: DPAPI dla bieżącego użytkownika). W repozytorium nie ma żadnych sekretów. Connection string dev w zmiennej środowiskowej <code>AUTOHANDEL_DB</code>.</td></tr>
+    <tr><td>SQL</td><td>Tylko zapytania parametryzowane przez EF Core i LINQ. Sortowanie po kolumnie wybranej z białej listy wyrażeń, nigdy po tekście wklejonym do SQL.</td></tr>
+    <tr><td>Dane osobowe (RODO)</td><td>Zgoda w karcie klienta, eksport danych klienta, anonimizacja zamiast usunięcia, gdy dane są potrzebne do dokumentów księgowych (5 lat). Dziennik zmian pokazuje, kto i kiedy zmienił dane, ale nie przechowuje samych wartości danych osobowych (<code>SensitiveColumns</code>, ADR-017), więc anonimizacja klienta nie zostawia jego danych w audycie. Logi Serilog zawierają tylko identyfikatory.</td></tr>
+    <tr><td>PESEL</td><td>Szyfrowany AES-256-GCM (<code>System.Security.Cryptography.AesGcm</code>, losowy nonce na każdą wartość, format <code>v1|nonce|szyfrogram|tag</code>) w kolumnie <code>varbinary(256)</code>. Klucz w pliku chronionym Windows DPAPI, nigdy w repozytorium ani w bazie. Wyszukiwanie po PESEL przez ślepy indeks <code>PeselHash</code> (HMAC-SHA256 z osobnym kluczem, skrypt <code>db/102</code>). W interfejsie PESEL jest zamaskowany, a odsłonięcie to jawna akcja (ADR-018).</td></tr>
+    <tr><td>Sesja</td><td>Blokada po 15 minutach bezczynności, 5 błędnych logowań blokuje konto na 5 minut.</td></tr>
+  </tbody>
+</table>
+
+<h2>Transakcje i spójność</h2>
+<ul>
+  <li>Jeden przypadek użycia to jedna jednostka pracy i jeden <code>SaveChangesAsync</code>. Handler nie zapisuje w połowie.</li>
+  <li>Operacje wieloetapowe (sprzedaż z zamianą: dokument sprzedaży, zakup auta klienta, rozrachunek) idą w jawnej transakcji <code>BeginTransactionAsync</code>.</li>
+  <li>Współbieżność optymistyczna: kolumna <code>rowversion</code> w tabelach edytowanych przez kilka osób (Pojazd, DokumentSprzedazy). Konflikt kończy się komunikatem „Ktoś zmienił ten rekord, odśwież” zamiast cichego nadpisania.</li>
+  <li>Integracje zewnętrzne (KSeF, e-mail) wywołujemy po zatwierdzeniu transakcji, a ich status zapisujemy osobno. Awaria KSeF nie cofa sprzedaży, tylko zostawia dokument w stanie „do wysłania”.</li>
+</ul>
+
+<h2>Konfiguracja</h2>
+<p>Ustawienia mają trzy poziomy: <code>appsettings.json</code> osadzony w aplikacji (wartości domyślne, adresy API, środowisko KSeF), zmienne środowiskowe (dev) i tabela ustawień firmy edytowana w ekranie Ustawienia (dane firmy, serie numeracji, stawki, marże docelowe). Konfiguracja jest wiązana do klas opcji (<code>IOptions&lt;KsefOpcje&gt;</code>, <code>IOptions&lt;NbpOpcje&gt;</code>) z walidacją przy starcie, więc literówka w adresie zatrzymuje aplikację od razu, a nie w połowie sprzedaży.</p>
+
+<h2>Wydajność</h2>
+<table class="plain">
+  <thead><tr><th style="width:34%">Cel</th><th>Jak to osiągamy</th></tr></thead>
+  <tbody>
+    <tr><td>Start aplikacji poniżej 3 s</td><td>lekki kokpit z zapytaniami agregującymi, reszta ładowana leniwie</td></tr>
+    <tr><td>Lista 10 000 aut poniżej 300 ms</td><td>stronicowanie po stronie bazy, projekcja do ForView, indeksy na kolumnach filtrów</td></tr>
+    <tr><td>Płynny interfejs</td><td>każda operacja I/O asynchroniczna, wirtualizacja w siatce Syncfusion, miniatury zdjęć 320 px generowane przy imporcie</td></tr>
+    <tr><td>Brak zapytań N+1</td><td>jawne projekcje z nawigacjami w jednym zapytaniu; test integracyjny liczy zapytania dla listy</td></tr>
+  </tbody>
+</table>
+
+<h2>Asynchroniczność i anulowanie</h2>
+<p>Każda metoda I/O jest <code>async</code> i przyjmuje <code>CancellationToken</code>. Filtr na liście uruchamia zapytanie z opóźnieniem 300 ms i anuluje poprzednie, więc szybkie pisanie nie zalewa bazy. W bibliotekach (Domain, Application, Infrastructure) nie używamy <code>.Result</code> ani <code>.Wait()</code>, a <code>async void</code> występuje tylko w obsłudze zdarzeń widoku.</p>
+
+<h1 class="chapter"><span class="num">Rozdział 18</span>Katalog wzorców projektowych</h1>
+<p class="lead">Wzorce są użyte tam, gdzie rozwiązują konkretny problem AutoHandel, a nie dla samej obecności. Tabela mówi, gdzie każdy z nich jest i co by się stało bez niego.</p>
+<table>
+  <thead><tr><th style="width:18%">Wzorzec</th><th style="width:30%">Gdzie w AutoHandel</th><th>Jaki problem rozwiązuje</th></tr></thead>
+  <tbody>
+    <tr><td>MVVM</td><td>cała Prezentacja: View, ViewModel, model z Aplikacji</td><td>widok bez logiki, ViewModel testowalny bez okna</td></tr>
+    <tr><td>Strategy</td><td><code>IScenariuszZakupu</code> (Z1–Z9), <code>IScenariuszSprzedazy</code> (S1–S5), <code>IStrategiaCeny</code></td><td>14 scenariuszy podatkowych bez drabinki <code>if/switch</code>; nowy scenariusz to nowa klasa (OCP)</td></tr>
+    <tr><td>State machine</td><td><code>MaszynaStanowPojazdu</code></td><td>niedozwolone przejścia (Okazja → Sprzedane) są niemożliwe w jednym miejscu</td></tr>
+    <tr><td>Repository + Unit of Work</td><td><code>IPojazdy</code>, <code>IJednostkaPracy</code></td><td>handlery nie znają EF Core; jeden zapis na przypadek użycia</td></tr>
+    <tr><td>Specification / Query Object</td><td><code>KryteriaListy</code>, <code>IZapytaniaListy&lt;T&gt;</code></td><td>filtr, sortowanie i strony opisane danymi, wspólne dla wszystkich list</td></tr>
+    <tr><td>Decorator</td><td>logowanie, autoryzacja, walidacja wokół handlerów</td><td>przekroje bez powtarzania kodu w 60 handlerach (SRP, OCP)</td></tr>
+    <tr><td>Template Method</td><td><code>KolekcjaViewModel&lt;T&gt;</code>, <code>ObiektViewModel&lt;T&gt;</code></td><td>wspólny szkielet list i formularzy; klasa pochodna podaje tylko różnice</td></tr>
+    <tr><td>Observer / Messenger</td><td><code>WeakReferenceMessenger</code>: <code>PojazdZmieniony</code>, <code>KursyOdswiezone</code></td><td>kokpit odświeża się po zakupie bez referencji między ViewModelami</td></tr>
+    <tr><td>Command</td><td><code>RelayCommand</code>, <code>AsyncRelayCommand</code> (własne, w Helpers)</td><td>akcje UI jako obiekty z <code>CanExecute</code>, wiązane w XAML</td></tr>
+    <tr><td>Adapter / Anti-corruption layer</td><td>klienci NBP, GUS, VIES, NHTSA, KSeF</td><td>formaty obcych API nie przeciekają do domeny</td></tr>
+    <tr><td>Factory Method</td><td><code>Pojazd.Przyjmij(...)</code>, <code>Zakup.Utworz(...)</code></td><td>obiekt powstaje od razu poprawny, z niezmiennikami</td></tr>
+    <tr><td>Value Object</td><td><code>Pieniadz</code>, <code>Vin</code>, <code>Nip</code>, <code>KursWaluty</code></td><td>walidacja i arytmetyka w jednym miejscu, brak „gołych” decimal i string</td></tr>
+    <tr><td>Result</td><td><code>Wynik</code>, <code>Wynik&lt;T&gt;</code>, <code>Blad</code></td><td>przewidywalne błędy biznesowe bez wyjątków</td></tr>
+    <tr><td>Composition Root / DI</td><td><code>MauiProgram.CreateMauiApp</code></td><td>jedno miejsce składania obiektów; reszta kodu zależy od abstrakcji (DIP)</td></tr>
+    <tr><td>Humble Object</td><td>widoki XAML, adaptery integracji</td><td>trudna do testowania część jest tak cienka, że nie wymaga testów</td></tr>
+    <tr><td>Null Object</td><td><code>BrakKursu</code>, <code>PustyStan</code></td><td>brak danych bez sprawdzania <code>null</code> w każdym miejscu</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">Wzorce, których świadomie nie używamy</span><p>MediatR (licencja komercyjna od wersji 13, a własny dyspozytor to kilkadziesiąt linii), AutoMapper (licencja oraz ukryte mapowania; ręczna projekcja w LINQ jest czytelniejsza i szybsza), Generic Repository z <code>IQueryable</code> na zewnątrz (przecieka EF Core do aplikacji), Service Locator (ukrywa zależności).</p></div>
+
+<h1 class="chapter"><span class="num">Rozdział 19</span>Rejestr decyzji architektonicznych (ADR)</h1>
+<p class="lead">Każda ważna decyzja jest zapisana w formacie ADR: kontekst, decyzja, konsekwencje. Pliki leżą w repozytorium w <code>docs/adr/NNNN-tytul.md</code>, a ten rozdział je streszcza. Decyzji się nie usuwa: nowa decyzja może zastąpić starą i wtedy obie są oznaczone.</p>
+
+<table>
+  <thead><tr><th style="width:7%">Nr</th><th style="width:22%">Decyzja</th><th style="width:36%">Kontekst i uzasadnienie</th><th>Konsekwencje</th></tr></thead>
+  <tbody>
+    <tr><td>001</td><td>Clean Architecture, 4 warstwy</td><td>System ma rosnąć do 33 tabel i kilkunastu integracji; logika podatkowa musi być testowalna bez bazy i okna</td><td>więcej projektów i interfejsów; reguła zależności pilnowana testami ArchUnitNET</td></tr>
+    <tr><td>002</td><td>Database-first, scaffold encji do Domain</td><td>Zgodność z wykładem (SSMS/DataGrip, <code>dotnet ef dbcontext scaffold</code>); baza jest źródłem prawdy</td><td>encje jako <code>partial</code>, zachowanie w <code>*.Zachowanie.cs</code>; ponowny scaffold nic nie niszczy</td></tr>
+    <tr><td>003</td><td>.NET 10 LTS zamiast .NET 11</td><td>LTS do 14.11.2028; .NET 11 (STS) ma ten sam koniec wsparcia, a część bibliotek (CommunityToolkit.Maui 16) celuje w net10</td><td>stabilne pakiety; przejście na .NET 12 LTS w 2027 r.</td></tr>
+    <tr><td>004</td><td>.NET MAUI (Windows) zamiast WPF</td><td>Zajęcia prowadzone w MAUI, sylabus mówi o WPF; wzorce MVVM, Binding, Command są wspólne</td><td>zgodność z labami; możliwość wersji na Maca w przyszłości</td></tr>
+    <tr><td>005</td><td>CQRS-lite bez MediatR</td><td>Rozdzielenie poleceń i zapytań porządkuje kod; MediatR wymaga licencji</td><td>własne <code>IObslugaPolecenia</code>/<code>IObslugaZapytania</code> i dekoratory rejestrowane w DI</td></tr>
+    <tr><td>006</td><td>Result zamiast wyjątków dla reguł biznesowych</td><td>Odmowa sprzedaży to normalny przypadek, nie awaria</td><td>jawne ścieżki błędów w sygnaturach; wyjątki tylko dla awarii technicznych</td></tr>
+    <tr><td>007</td><td>Strategia na scenariusz podatkowy</td><td>9 scenariuszy zakupu i 5 sprzedaży z różnymi regułami (cło, akcyza, PCC, VAT-marża, WDT)</td><td>każdy scenariusz testowany osobno; nowy przepis to nowa klasa</td></tr>
+    <tr><td>008</td><td><code>decimal</code> i obiekt <code>Pieniadz</code></td><td>Błędy zaokrągleń <code>double</code> w kwotach są niedopuszczalne</td><td>zaokrąglanie „do grosza” w jednym miejscu; waluta nieodłączna od kwoty</td></tr>
+    <tr><td>009</td><td>Miękkie usuwanie + dziennik zmian przez interceptory</td><td>Dokumenty księgowe nie mogą znikać; potrzebna historia zmian (audyt, RODO)</td><td>globalny filtr na <code>CzyAktywny</code>; dziennik bez kodu w handlerach</td></tr>
+    <tr><td>010</td><td>Pełna baza 33 tabel od labu 1</td><td>Aplikacja budowana jak docelowa; zmiana schematu później jest droższa</td><td>skrypty <code>001–003</code> od początku; zdanie o zakresie labów zastąpione przez ADR-024</td></tr>
+    <tr><td>011</td><td>Syncfusion jako główna biblioteka UI</td><td>Siatka, wykresy, kalendarz w jednym stylu; licencja Community darmowa</td><td>klucz licencyjny w konfiguracji; LiveCharts2 jako plan B (ryzyko licencji)</td></tr>
+    <tr><td>012</td><td>Własne mechanizmy sylabusowe przed bibliotekami</td><td>Prowadzący pyta o rozumienie kodu; sylabus wymaga Command, walidacji, INotifyPropertyChanged</td><td><code>RelayCommand</code>, <code>ViewModelBase</code>, walidacja pisane ręcznie; CT.Mvvm dopiero po labach</td></tr>
+    <tr><td>013</td><td>Krótki DbContext na przypadek użycia</td><td>Aplikacja desktopowa działa godzinami; długi kontekst to wycieki i nieaktualne dane</td><td><code>IServiceScopeFactory</code> w dyspozytorze; brak współdzielonego kontekstu między ekranami</td></tr>
+    <tr><td>014</td><td>Stawki w kodzie z datą obowiązywania</td><td>Akcyza, cło i VAT zmieniają się rzadko, ale się zmieniają; osobne tabele mnożyłyby schemat</td><td><code>TabelaStawekAkcyzy</code> z datami; nadpisanie w Ustawieniach bez nowej tabeli</td></tr>
+    <tr><td>015</td><td>ArchUnitNET zamiast NetArchTest</td><td>NetArchTest nierozwijany od 2021 r.; ArchUnitNET aktywny, licencja Apache-2.0</td><td>reguły architektury jako testy w CI</td></tr>
+    <tr><td>016</td><td>Identyfikatory po angielsku</td><td>Portfolio i biblioteki .NET są angielskie; mieszanie języków utrudnia czytanie</td><td>mapa nazw w <code>docs/NAMING.md</code>; teksty UI po polsku w zasobach</td></tr>
+    <tr><td>017</td><td>Dziennik zmian bez danych osobowych</td><td>Audyt przechowywany latami nie może być drugą kartoteką klientów (RODO: minimalizacja, prawo do usunięcia)</td><td><code>SensitiveColumns</code> zapisywane jako <code>***</code>; test pilnuje, że każda kolumna z listy istnieje w modelu</td></tr>
+    <tr><td>018</td><td>Szyfrowanie PESEL i ślepy indeks</td><td>Wyciek bazy nie może ujawnić PESEL, a wyszukiwanie po PESEL musi działać</td><td>AES-GCM z kluczem pod DPAPI, <code>PeselHash</code> (HMAC); brak wyszukiwania częściowego; kopia klucza w instrukcji administratora</td></tr>
+    <tr><td>019</td><td>Archiwizacja zamiast usuwania, nazwane filtry</td><td>Filtr na wymaganej nawigacji ukrywał aktywne rekordy po archiwizacji słownika</td><td>blokada archiwizacji używanego słownika, nazwany filtr <code>SoftDelete</code>, test integracyjny błędu</td></tr>
+    <tr><td>020</td><td>Nawigacja i okna modalne</td><td>Trasa zawsze bezwzględna czyściła stos; brak sposobu na wynik z okna wyboru (wymaganie 6)</td><td><code>GoToRootAsync</code> dla menu, <code>GoToAsync</code> dla szczegółów, <code>IModalService</code> z <code>TaskCompletionSource</code></td></tr>
+    <tr><td>021</td><td>Kraj klienta jako kod ISO bez FK</td><td>Tabela <code>Country</code> opisuje rynki importu z regułami podatkowymi, a kraj zamieszkania klienta to atrybut adresu</td><td><code>Customer.CountryCode</code> walidowany listą ISO w kodzie; dwie reprezentacje kraju opisane w ADR</td></tr>
+    <tr><td>022</td><td>Formularze generyczne dla kartotek, polecenia dla operacji biznesowych</td><td>32 formularze pisane osobno to ok. 160 niemal identycznych plików</td><td><code>SaveRecordCommand&lt;TEntity&gt;</code> i <code>FormDescriptor</code>; pierwszy formularz pisany ręcznie; zakup i sprzedaż mają własne polecenia</td></tr>
+    <tr><td>023</td><td>Git: chroniony <code>main</code>, PR na krok</td><td>Repozytorium jest wizytówką; <code>main</code> musi zawsze się budować</td><td>PR z zielonym CI, squash merge, tagi labów i GitHub Release, Dependabot</td></tr>
+    <tr><td>024</td><td>Laby obejmują wszystkie 33 tabele</td><td>Prowadzący zna i akceptuje pełny zakres; połowa bazy bez interfejsu osłabiałaby projekt</td><td>listy 33 tabel, formularze 32 (<code>AuditLog</code> tylko systemowo); silniki list i formularzy; macierz pokrycia w planie</td></tr>
+  </tbody>
+</table>
+
+<h2>Przykładowy ADR w pełnej postaci</h2>
+<pre><span class="c"># ADR-007: Strategia na scenariusz podatkowy</span>
+<span class="k">Status:</span> zaakceptowana (10.12.2026)
+
+<span class="k">Kontekst</span>
+Zakup auta może podlegać 9 różnym kombinacjom podatków (Z1–Z9), sprzedaż 5 (S1–S5).
+Reguły różnią się cłem, akcyzą, PCC, VAT importowym, prawem do odliczenia i VAT-marżą.
+Drabinka if/switch w jednym serwisie rosłaby przy każdej zmianie przepisów.
+
+<span class="k">Decyzja</span>
+Każdy scenariusz to osobna klasa implementująca IScenariuszZakupu lub IScenariuszSprzedazy.
+SilnikPodatkowy wybiera strategię po kodzie scenariusza z tabeli ScenariuszPodatkowy.
+
+<span class="k">Konsekwencje</span>
++ każdy scenariusz ma własne testy jednostkowe z przykładami liczbowymi
++ nowy przepis = nowa klasa, bez zmiany istniejących (OCP)
+- więcej plików; wspólne obliczenia wydzielone do KalkulatorImportu
+</pre>

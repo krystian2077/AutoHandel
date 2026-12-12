@@ -1,0 +1,59 @@
+<section class="cover">
+  <svg class="band" viewBox="0 0 210 297" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.55"/><stop offset="1" stop-color="#0F172A" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="210" height="297" fill="#0F172A"/>
+    <path d="M120 0 L210 0 L210 120 Z" fill="url(#g1)"/>
+    <g stroke="#3B82F6" stroke-opacity="0.22" stroke-width="0.25" fill="none">
+      <path d="M95 0 C140 40 160 70 210 80"/><path d="M110 0 C150 35 170 60 210 64"/><path d="M125 0 C160 30 180 50 210 48"/>
+      <path d="M140 0 C170 25 190 40 210 33"/><path d="M155 0 C180 20 195 28 210 19"/>
+    </g>
+    <g fill="#3B82F6" fill-opacity="0.9"><circle cx="24" cy="52" r="1.4"/></g>
+    <rect x="24" y="252" width="16" height="1" fill="#3B82F6"/>
+  </svg>
+  <div class="inner">
+    <div class="kicker">Dokumentacja projektu · PDAB · WSB</div>
+    <h1>AutoHandel</h1>
+    <div class="sub">System ERP dla handlarza i komisu samochodów z importem. Koncepcja produktu, reguły biznesowe i podatkowe, architektura według Clean Architecture, model danych, interfejs, jakość i plan budowy.</div>
+  </div>
+  <div class="meta">
+    <div>Autor<b>Krystian Potaczek</b></div>
+    <div>Przedmiot<b>Programowanie desktopowych aplikacji biznesowych</b></div>
+    <div>Wersja<b>1.1&nbsp;·&nbsp;12.12.2026</b></div>
+  </div>
+</section>
+
+<section class="front">
+  <h1 style="font:800 22pt Inter;color:#0F172A;margin:0 0 6mm">Metryka dokumentu</h1>
+  <table class="plain">
+    <tbody>
+      <tr><td><b>Dokument</b></td><td>Dokumentacja projektu AutoHandel (koncepcja, architektura, dane, interfejs, jakość, plan budowy)</td></tr>
+      <tr><td><b>Wersja</b></td><td>1.1, aktualizacja po laboratorium 1</td></tr>
+      <tr><td><b>Data</b></td><td>12 grudnia 2026 (wydanie 1.0: 10 grudnia 2026)</td></tr>
+      <tr><td><b>Autor</b></td><td>Krystian Potaczek</td></tr>
+      <tr><td><b>Przedmiot</b></td><td>Programowanie desktopowych aplikacji biznesowych (PRG_1_005a), 6 ECTS, zaliczenie i egzamin</td></tr>
+      <tr><td><b>Uczelnia</b></td><td>WSB, rok 3, rok akademicki 2026/27</td></tr>
+      <tr><td><b>Technologia</b></td><td>C# 14, .NET 10 LTS, .NET MAUI (Windows), Entity Framework Core 10, SQL Server</td></tr>
+      <tr><td><b>Status</b></td><td>Faza 0 zakończona i pokazana na laboratorium 1 (tag <code>lab1</code>). Prowadzący zaakceptował pełny zakres projektu. Realizacja według planu budowy w wersji 2 (rozdział 27).</td></tr>
+      <tr><td><b>Dokumenty źródłowe</b></td><td>Koncepcja AutoHandel i Plan budowy aplikacji (Claude Docs), wymagania projektu 60 pkt, sylabus przedmiotu, materiały z wykładu, analiza projektu po laboratorium 1; w repozytorium: <code>docs/PLAN-BUDOWY.md</code>, <code>docs/DECISIONS.md</code>, <code>docs/adr/</code> (ADR 001–024), <code>docs/NAMING.md</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:8mm">Historia zmian</h2>
+  <table>
+    <thead><tr><th style="width:16%">Wersja</th><th style="width:20%">Data</th><th>Zmiana</th></tr></thead>
+    <tbody>
+      <tr><td>1.1</td><td>12.12.2026</td><td>Aktualizacja po laboratorium 1: zakres labów obejmuje wszystkie 33 tabele (ADR-024), plan budowy w wersji 2 z bramkami labów i krokami pisanymi ręcznie, archiwizacja zamiast usuwania i nazwane filtry zapytań (ADR-019), dziennik zmian bez danych osobowych (ADR-017), szyfrowanie PESEL (ADR-018), usługa okien modalnych (ADR-020), przepływ pracy w Git z chronioną gałęzią <code>main</code> (ADR-023), kursy walut <code>decimal(12,6)</code>, faktyczne nazwy skryptów bazy, identyfikatory w kodzie po angielsku (ADR-016).</td></tr>
+      <tr><td>1.0</td><td>10.12.2026</td><td>Pierwsze pełne wydanie: koncepcja, reguły podatkowe, architektura czysta (Clean Architecture), model 32 tabel, system projektowy, strategia testów, stos technologiczny, plan budowy i mapowanie na wymagania.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:8mm">Jak czytać ten dokument</h2>
+  <p>Dokument ma pięć części. <b>Część I</b> opisuje produkt: dla kogo jest, co robi i według jakich reguł biznesowych i podatkowych działa. <b>Część II</b> to architektura: zasady Clean Architecture, SOLID i Clean Code, warstwy, wzorce, decyzje architektoniczne. <b>Część III</b> opisuje model danych, <b>część IV</b> interfejs użytkownika, a <b>część V</b> jakość, stos technologiczny, plan budowy i mapowanie na wymagania przedmiotu.</p>
+  <div class="note"><span class="t">Nazwy w kodzie (od wersji 1.1)</span><p>Dokument opisuje pojęcia po polsku (Pojazd, Zakup, <code>DziennikZmian</code>). W repozytorium wszystkie identyfikatory są angielskie (ADR-016): <code>Vehicle</code>, <code>Purchase</code>, <code>AuditLog</code>. Pełną mapę nazw zawiera plik <code>docs/NAMING.md</code>. Fragmenty zmienione w wersji 1.1 używają już nazw z kodu.</p></div>
+  <p>Kto ma 10 minut, niech przeczyta rozdział 2 (wizja), rozdział 11 (zasady architektury) i rozdział 28 (mapowanie na wymagania). Kto implementuje dany moduł, znajdzie jego reguły w części I, miejsce w kodzie w części II i tabele w części III.</p>
+  <div class="note warn"><span class="t">Zastrzeżenie dotyczące przepisów</span><p>Reguły podatkowe (VAT, VAT-marża, akcyza, cło, PCC, KSeF) opisano na podstawie publicznych źródeł według stanu na grudzień 2026. Przed użyciem aplikacji w prawdziwej firmie trzeba je potwierdzić z księgową lub doradcą podatkowym. W aplikacji stawki są konfigurowalne, a reguły pokryte testami.</p></div>
+</section>
+
+<!--TOC-->

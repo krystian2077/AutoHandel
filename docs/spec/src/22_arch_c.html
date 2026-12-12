@@ -1,0 +1,164 @@
+<h1 class="chapter"><span class="num">Rozdział 15</span>Warstwa infrastruktury</h1>
+<p class="lead">Infrastruktura zawiera wszystkie szczegóły techniczne: Entity Framework Core i SQL Server, integracje z API, generowanie PDF i Excela, e-mail, pliki i bezpieczeństwo. Implementuje porty z warstwy aplikacji, więc każdy z tych elementów da się wymienić bez zmiany logiki.</p>
+
+<h2>Persystencja (EF Core 10)</h2>
+<ul>
+  <li><b>AutoHandelDbContext</b> ze scaffoldu implementuje <code>IJednostkaPracy</code>. Własna konfiguracja (ignorowanie właściwości domenowych, filtry, konwersje) jest w metodzie <code>OnModelCreatingPartial</code> w osobnym pliku, więc ponowny scaffold jej nie usuwa.</li>
+  <li><b>Krótki kontekst na operację.</b> Aplikacja desktopowa żyje godzinami, a DbContext nie jest bezpieczny wątkowo i rośnie wraz ze śledzonymi encjami. Każde wywołanie przypadku użycia działa we własnym zakresie DI (<code>IServiceScopeFactory</code>), w którym repozytoria i jednostka pracy dzielą jeden świeży kontekst.</li>
+  <li><b>Archiwizacja zamiast usuwania (ADR-019):</b> nazwany filtr zapytań EF Core 10 <code>HasQueryFilter(QueryFilters.SoftDelete, e =&gt; e.IsActive)</code> na każdej encji; interceptor zamienia usunięcie na <code>IsActive = false</code>. Uwaga na pułapkę: filtr działa też na końcu <i>wymaganej</i> nawigacji i zamienia ją w <code>INNER JOIN</code>, więc zarchiwizowana marka ukryłaby aktywne pojazdy. Projekcje list wyłączają wtedy tylko ten filtr na słowniku (<code>IgnoreQueryFilters([QueryFilters.SoftDelete])</code>) albo używają jawnego left join i pokazują nazwę z dopiskiem „(archiwum)”. Archiwizacja słownika używanego przez aktywne rekordy zwraca <code>Result.Failure</code> z liczbą powiązań. Problem i naprawę dokumentuje test integracyjny.</li>
+  <li><b>Odczyt:</b> <code>AsNoTracking</code>, projekcje <code>Select</code> do ForView, sortowanie po kolumnach z białej listy wyrażeń (nie po dowolnym tekście), stronicowanie.</li>
+  <li><b>Transakcje:</b> jeden <code>SaveChangesAsync</code> na przypadek użycia; operacje wieloetapowe (sprzedaż z zamianą) w jawnej transakcji.</li>
+</ul>
+
+<h3>Interceptory</h3>
+<table>
+  <thead><tr><th style="width:27%">Interceptor</th><th>Co robi przy każdym zapisie</th></tr></thead>
+  <tbody>
+    <tr><td><code>ZnacznikiCzasuInterceptor</code></td><td>ustawia <code>DataUtworzenia</code> i <code>DataZmiany</code> z <code>IZegar</code></td></tr>
+    <tr><td><code>MiekkieUsuwanieInterceptor</code></td><td>zamienia stan Deleted na Modified z <code>CzyAktywny = false</code></td></tr>
+    <tr><td><code>AudytInterceptor</code></td><td>dla każdej zmienionej encji zapisuje w <code>DziennikZmian</code>: użytkownika, czas, tabelę, klucz, operację oraz wartości przed i po (JSON). Kolumny z listy <code>SensitiveColumns</code> (dane osobowe, hasła, PESEL) zapisuje jako <code>***</code>: widać, że wartość się zmieniła, ale nie jaka (ADR-017, RODO art. 5 ust. 1 lit. c)</td></tr>
+  </tbody>
+</table>
+<pre><span class="k">public sealed class</span> <span class="t">AudytInterceptor</span>(IBiezacyUzytkownik uzytkownik, IZegar zegar) : SaveChangesInterceptor
+{
+    <span class="k">public override</span> ValueTask&lt;InterceptionResult&lt;<span class="k">int</span>&gt;&gt; SavingChangesAsync(
+        DbContextEventData e, InterceptionResult&lt;<span class="k">int</span>&gt; wynik, CancellationToken ct = <span class="k">default</span>)
+    {
+        <span class="k">var</span> ctx = e.Context!;
+        <span class="k">foreach</span> (<span class="k">var</span> wpis <span class="k">in</span> ctx.ChangeTracker.Entries().Where(x =&gt; x.State <span class="k">is</span> Added <span class="k">or</span> Modified <span class="k">or</span> Deleted))
+            ctx.Add(DziennikZmian.Z(wpis, uzytkownik.Id, zegar.Teraz));    <span class="c">// przed i po jako JSON</span>
+        <span class="k">return base</span>.SavingChangesAsync(e, wynik, ct);
+    }
+}</pre>
+
+<h3>Numeracja dokumentów</h3>
+<p><code>Numerator</code> nadaje numer w tej samej transakcji co zapis dokumentu: odczytuje ostatni numer danej serii z blokadą <code>UPDLOCK, HOLDLOCK</code>, więc dwa równoczesne zapisy nie dostaną tego samego numeru, a wycofana transakcja nie zostawia dziury. Serie mają postać <code>FV/2026/12/001</code>, <code>ZK/2026/12/004</code>, <code>PP/2026/12/002</code>, osobno dla typu dokumentu i oddziału.</p>
+
+<h2>Integracje</h2>
+<p>Każda integracja to typowany <code>HttpClient</code> z fabryki, z polityką odporności (<code>Microsoft.Extensions.Http.Resilience</code>: limit czasu, ponawianie z wykładniczym odstępem, wyłącznik obwodu). Odpowiedzi są mapowane na typy z warstwy aplikacji, a wyjątki sieciowe na czytelne błędy z opcją ręcznego wpisu.</p>
+<table>
+  <thead><tr><th style="width:17%">Integracja</th><th style="width:47%">Szczegóły</th><th>Zachowanie przy awarii</th></tr></thead>
+  <tbody>
+    <tr><td>NBP</td><td>api.nbp.pl, tabela A, JSON, bez klucza; brak notowania w dniu wolnym, więc cofamy się do 7 dni; kurs zapisany przy zakupie</td><td>ostatni znany kurs z cache lub ręczny wpis</td></tr>
+    <tr><td>GUS REGON</td><td>usługa SOAP BIR 1.1, klucz użytkownika w bezpiecznym magazynie</td><td>formularz do ręcznego wypełnienia</td></tr>
+    <tr><td>Biała lista VAT</td><td>wykazpodatnikowvat.mf.gov.pl/api, metoda sprawdzenia rachunku dla NIP; wynik z identyfikatorem zapytania zapisany w teczce</td><td>płatność oznaczona „niesprawdzona”, ostrzeżenie</td></tr>
+    <tr><td>VIES</td><td>sprawdzenie numeru VAT-UE, wynik z datą zapisany przy dokumencie</td><td>blokada stawki 0% do czasu potwierdzenia</td></tr>
+    <tr><td>NHTSA vPIC</td><td>dekodowanie VIN (marka, model, rok, silnik), JSON</td><td>ręczne pola</td></tr>
+    <tr><td>KSeF</td><td>XML FA(3) budowany z dokumentu, walidowany schematem XSD; wysyłka przez oficjalny KSeF.Client na środowisko testowe</td><td>status „do wysłania”, ponowienie</td></tr>
+  </tbody>
+</table>
+
+<h2>Dokumenty, pliki i e-mail</h2>
+<ul>
+  <li><b>PDF (QuestPDF):</b> każdy dokument to klasa z kompozycji wspólnych komponentów (nagłówek firmy, tabela pozycji, podsumowanie VAT, stopka). Oferta ma galerię i kod QR (QRCoder).</li>
+  <li><b>Excel (ClosedXML):</b> eksport raportów i dokumentów dla biura rachunkowego, import aut i klientów z kreatora z walidacją wierszy.</li>
+  <li><b>Zdjęcia:</b> pliki w folderze danych aplikacji (<code>Zdjecia/{IdPojazdu}/</code>), w bazie tylko ścieżka względna; miniatury 400 px tworzone przez SkiaSharp przy dodaniu zdjęcia.</li>
+  <li><b>E-mail (MailKit):</b> SMTP z TLS; hasło skrzynki w bezpiecznym magazynie systemu, nigdy w bazie ani w pliku konfiguracyjnym.</li>
+  <li><b>Kopie zapasowe:</b> <code>BACKUP DATABASE … WITH COPY_ONLY</code> plus archiwum zdjęć; codziennie przy zamknięciu, 30 ostatnich kopii, przywracanie z kreatora.</li>
+</ul>
+
+<h1 class="chapter"><span class="num">Rozdział 16</span>Warstwa prezentacji: MVVM w .NET MAUI</h1>
+<p class="lead">Prezentacja realizuje wzorzec MVVM z wykładu: widok XAML wiąże się z ViewModelem, ViewModel woła przypadki użycia. Widoki są „skromnymi obiektami” bez logiki, a cała logika ekranu jest w ViewModelach, które testuje się bez uruchamiania aplikacji.</p>
+
+<h2>Klasy bazowe ViewModeli</h2>
+<table>
+  <thead><tr><th style="width:24%">Klasa</th><th>Odpowiedzialność</th></tr></thead>
+  <tbody>
+    <tr><td><code>ViewModelBase</code></td><td><code>INotifyPropertyChanged</code> z metodą <code>UstawWlasciwosc</code> i <code>[CallerMemberName]</code>; flaga <code>CzyZajety</code>; <code>WykonajBezpiecznieAsync</code> łapie błędy i pokazuje komunikat przez <code>IDialogi</code></td></tr>
+    <tr><td><code>KolekcjaViewModel&lt;T&gt;</code></td><td>wzorzec z wykładu rozszerzony o wyszukiwanie z opóźnieniem 300 ms, sortowanie po kolumnie, filtry, stronicowanie i zapisane widoki; metoda szablonowa <code>PobierzStroneAsync(KryteriaListy)</code></td></tr>
+    <tr><td><code>ObiektViewModel&lt;T&gt;</code></td><td>formularz dodawania i edycji: komenda Zapisz, błędy przy polach z walidatora, wykrywanie zmian, Anuluj z pytaniem tylko przy niezapisanych zmianach</td></tr>
+    <tr><td><code>KreatorViewModel</code></td><td>kroki kreatora (zakup, sprzedaż, zamiana) z podglądem wyniku przed zatwierdzeniem</td></tr>
+  </tbody>
+</table>
+<pre><span class="k">public abstract class</span> <span class="t">KolekcjaViewModel</span>&lt;T&gt;(IObslugaZapytania&lt;KryteriaListy, StronaWynikow&lt;T&gt;&gt; zapytanie)
+    : ViewModelBase
+{
+    <span class="k">public</span> ObservableCollection&lt;T&gt; Kolekcja { <span class="k">get</span>; } = [];
+    <span class="k">public string</span>? Szukaj { <span class="k">get</span> => _szukaj; <span class="k">set</span> { <span class="k">if</span> (UstawWlasciwosc(<span class="k">ref</span> _szukaj, value)) OdswiezZOpoznieniem(); } }
+    <span class="k">public string</span>? SortujPo { <span class="k">get</span>; <span class="k">set</span>; }
+    <span class="k">public</span> IAsyncCommand OdswiezCommand => _odswiez ??= <span class="k">new</span> AsyncRelayCommand(OdswiezAsync);
+
+    <span class="k">protected async</span> Task OdswiezAsync() => <span class="k">await</span> WykonajBezpiecznieAsync(<span class="k">async</span> () =>
+    {
+        <span class="k">var</span> strona = <span class="k">await</span> zapytanie.ObsluzAsync(<span class="k">new</span>(Szukaj, SortujPo, Malejaco, Strona), Anulowanie);
+        Kolekcja.Clear();
+        <span class="k">foreach</span> (<span class="k">var</span> e <span class="k">in</span> strona.Elementy) Kolekcja.Add(e);
+        LacznieElementow = strona.Lacznie;
+    });
+}</pre>
+
+<h2>Komendy, wiązania i Helpers</h2>
+<ul>
+  <li><b>Komendy:</b> własne <code>RelayCommand</code> i <code>AsyncRelayCommand</code> w folderze Helpers (implementują <code>ICommand</code>, blokują podwójne kliknięcie, odświeżają <code>CanExecute</code>). Gdy mechanizm jest zrozumiany, ViewModele mogą korzystać z generatorów <code>CommunityToolkit.Mvvm</code>.</li>
+  <li><b>Wiązania:</b> skompilowane (<code>x:DataType</code>), więc błąd nazwy wychodzi przy kompilacji, a nie w działającej aplikacji.</li>
+  <li><b>Konwertery:</b> status na kolor plakietki, kwota na tekst z walutą, liczba dni na kolor alertu.</li>
+  <li><b>Komunikaty między ekranami:</b> <code>WeakReferenceMessenger</code>, np. <code>PojazdZmieniony</code> odświeża listę po zapisie karty, bez wzajemnych referencji ViewModeli.</li>
+</ul>
+
+<h2>Nawigacja i okna modalne</h2>
+<p>Nawigacja idzie przez interfejs <code>INavigationService</code> opakowujący Shell, więc ViewModel nie zna klasy <code>Shell</code> (ADR-020). Pozycje menu używają trasy bezwzględnej (<code>GoToRootAsync("//route")</code>, czyści stos), strony szczegółów i formularze trasy względnej z parametrami (<code>GoToAsync(route, parameters)</code>, <code>Routing.RegisterRoute</code>, odbiór przez <code>IQueryAttributable</code>), więc z karty pojazdu można wrócić do listy. Okna wyboru (pojazd, klient) otwiera <code>IModalService.ShowAsync&lt;TResult&gt;</code>: <code>PushModalAsync</code> i wynik przez <code>TaskCompletionSource&lt;TResult?&gt;</code> (<code>null</code> = Anuluj lub Esc). Dzięki temu wybór wygląda jak zwykła metoda asynchroniczna:</p>
+<pre><span class="k">var</span> klient = <span class="k">await</span> dialogi.WybierzKlientaAsync(<span class="k">new</span> FiltrKlienta(TylkoFirmy: Scenariusz == KodScenariusza.S3));
+<span class="k">if</span> (klient <span class="k">is null</span>) <span class="k">return</span>;                  <span class="c">// użytkownik zamknął okno</span>
+Nabywca = klient;</pre>
+
+<h2>Composition Root: MauiProgram</h2>
+<pre><span class="k">public static</span> MauiApp CreateMauiApp()
+{
+    <span class="k">var</span> builder = MauiApp.CreateBuilder();
+    builder.UseMauiApp&lt;App&gt;().UseMauiCommunityToolkit().ConfigureSyncfusionCore()
+           .ConfigureFonts(f =&gt; f.AddFont(<span class="s">"FluentSystemIcons-Regular.ttf"</span>, <span class="s">"Ikony"</span>));
+
+    builder.Services
+        .AddApplication()                                   <span class="c">// handlery, walidatory, dekoratory</span>
+        .AddInfrastructure(builder.Configuration)           <span class="c">// DbContext, repozytoria, integracje</span>
+        .AddPresentation();                                 <span class="c">// ViewModels, widoki, nawigacja, dialogi</span>
+
+    builder.Logging.AddSerilog(Logi.Konfiguracja());
+    <span class="k">return</span> builder.Build();
+}</pre>
+
+<h2>Przepływ przykładowego przypadku użycia</h2>
+<figure>
+<svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="11.5">
+  <defs>
+    <marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+  </defs>
+  <g fill="#fff" stroke="#C7D0DD">
+    <rect x="12" y="16" width="96" height="36" rx="7"/><rect x="122" y="16" width="96" height="36" rx="7"/><rect x="232" y="16" width="96" height="36" rx="7"/>
+    <rect x="342" y="16" width="96" height="36" rx="7" fill="#DCE7FB" stroke="#7C9BE0"/><rect x="452" y="16" width="96" height="36" rx="7" fill="#2563EB" stroke="#2563EB"/>
+    <rect x="562" y="16" width="96" height="36" rx="7"/><rect x="664" y="16" width="90" height="36" rx="7"/>
+  </g>
+  <g text-anchor="middle" font-weight="650" fill="#0F172A">
+    <text x="60" y="38">Widok</text><text x="170" y="38">ViewModel</text><text x="280" y="38">Dekoratory</text>
+    <text x="390" y="38">Handler</text><text x="500" y="38" fill="#fff">Silnik</text><text x="610" y="38">Kursy NBP</text><text x="709" y="38">DbContext</text>
+  </g>
+  <g stroke="#CBD5E1" stroke-dasharray="3 3"><line x1="60" y1="52" x2="60" y2="404"/><line x1="170" y1="52" x2="170" y2="404"/><line x1="280" y1="52" x2="280" y2="404"/><line x1="390" y1="52" x2="390" y2="404"/><line x1="500" y1="52" x2="500" y2="404"/><line x1="610" y1="52" x2="610" y2="404"/><line x1="709" y1="52" x2="709" y2="404"/></g>
+  <g stroke="#334155" stroke-width="1.2" fill="none">
+    <path d="M60 84H168" marker-end="url(#sq)"/>
+    <path d="M170 114H278" marker-end="url(#sq)"/>
+    <path d="M280 144H388" marker-end="url(#sq)"/>
+    <path d="M390 174H608" marker-end="url(#sq)"/>
+    <path d="M610 202H392" marker-end="url(#sq)" stroke-dasharray="4 3"/>
+    <path d="M390 232H498" marker-end="url(#sq)"/>
+    <path d="M500 260H392" marker-end="url(#sq)" stroke-dasharray="4 3"/>
+    <path d="M390 290H707" marker-end="url(#sq)"/>
+    <path d="M709 318H392" marker-end="url(#sq)" stroke-dasharray="4 3"/>
+    <path d="M390 348H172" marker-end="url(#sq)" stroke-dasharray="4 3"/>
+    <path d="M170 378H62" marker-end="url(#sq)"/>
+  </g>
+  <g fill="#334155">
+    <text x="70" y="78">klik „Kupuję”</text>
+    <text x="180" y="108">ObsluzAsync(polecenie)</text>
+    <text x="290" y="138">uprawnienia, walidacja OK</text>
+    <text x="400" y="168">KursSredniAsync(EUR, data)</text>
+    <text x="400" y="196">kurs 4,25 (tabela A)</text>
+    <text x="400" y="226">PoliczZakup(Z5)</text>
+    <text x="400" y="254">akcyza, terminy</text>
+    <text x="400" y="284">ZapiszAsync: zakup, status, numer, audyt</text>
+    <text x="400" y="312">jedna transakcja OK</text>
+    <text x="180" y="342">Wynik&lt;int&gt; (Id zakupu)</text>
+    <text x="70" y="372">karta auta + powiadomienie</text>
+  </g>
+</svg>
+<figcaption>Rys. 5. Sekwencja „Kup pojazd”: ViewModel nie zna bazy ani NBP, handler nie zna interfejsu, a reguły podatkowe liczy domena.</figcaption>
+</figure>
