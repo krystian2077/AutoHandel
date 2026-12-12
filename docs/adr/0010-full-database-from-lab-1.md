@@ -1,6 +1,6 @@
 # ADR-010: Full database from lab 1
 
-Status: accepted (10.12.2026)
+Status: accepted (10.12.2026). The sentence about the lab scope is superseded by ADR-024 (12.12.2026).
 
 ## Context
 
