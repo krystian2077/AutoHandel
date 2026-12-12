@@ -1,11 +1,7 @@
-using AutoHandel.Application.Abstractions;
 using AutoHandel.Application.Brands;
 using AutoHandel.Application.Common.Lists;
-using AutoHandel.Infrastructure.Persistence;
 using AutoHandel.Infrastructure.Persistence.Queries;
 using AwesomeAssertions;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 // Aliases: the entity ServiceProvider (a workshop) would clash with the DI ServiceProvider.
 using Brand = AutoHandel.Domain.Entities.Brand;
 using VehicleModel = AutoHandel.Domain.Entities.VehicleModel;
@@ -23,7 +19,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [Fact]
     public async Task GetPageAsync_ActiveBrandWithModels_ReturnsActiveModelCount()
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         await SeedAsync(new Brand
         {
             Name = prefix + "Audi",
@@ -39,7 +35,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [Fact]
     public async Task GetPageAsync_ArchivedBrand_IsNotListed()
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         var brand = new Brand { Name = prefix + "Old" };
         await SeedAsync(brand);
         await ArchiveAsync(brand.BrandId);
@@ -52,7 +48,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [Fact]
     public async Task GetPageAsync_SearchByCountry_ReturnsOnlyMatchingBrands()
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         await SeedBrandsAsync(prefix, ("A", "Japonia"), ("B", "Niemcy"));
 
         var page = await GetPageAsync(new ListCriteria(Search: prefix + "-Jap"));
@@ -65,7 +61,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [InlineData(true, new[] { "C", "B", "A" })]
     public async Task GetPageAsync_SortByName_ReturnsRowsInOrder(bool descending, string[] expected)
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         await SeedBrandsAsync(prefix, ("B", null), ("C", null), ("A", null));
 
         var page = await GetPageAsync(new ListCriteria(Search: prefix, SortBy: nameof(BrandListItem.Name), Descending: descending));
@@ -76,7 +72,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [Fact]
     public async Task GetPageAsync_UnknownSortColumn_FallsBackToName()
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         await SeedBrandsAsync(prefix, ("B", null), ("A", null));
 
         var page = await GetPageAsync(new ListCriteria(Search: prefix, SortBy: "Name; DROP TABLE Brand"));
@@ -87,7 +83,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [Fact]
     public async Task GetPageAsync_SecondPage_ReturnsRemainingRowsAndTotalCount()
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         await SeedBrandsAsync(prefix, ("A", null), ("B", null), ("C", null));
 
         var page = await GetPageAsync(new ListCriteria(Search: prefix, Page: 2, PageSize: 2));
@@ -100,7 +96,7 @@ public sealed class BrandListQueryTests(TestDatabase database)
     [Fact]
     public async Task GetPageAsync_ManyBrandsWithModels_SendsCountAndPageQueriesOnly()
     {
-        var prefix = UniquePrefix();
+        var prefix = TestDatabaseExtensions.UniquePrefix();
         await SeedAsync(new Brand { Name = prefix + "A", VehicleModels = [new VehicleModel { Name = "X" }] });
         await SeedAsync(new Brand { Name = prefix + "B", VehicleModels = [new VehicleModel { Name = "Y" }] });
         var counter = new CommandCounter();
@@ -110,18 +106,10 @@ public sealed class BrandListQueryTests(TestDatabase database)
         counter.Count.Should().Be(2, "one COUNT and one page query; model counts are a subquery, not one query per brand (N+1)");
     }
 
-    // Short unique prefix (Brand.Name is nvarchar(60)); the country gets it too, so search by country can be tested.
-    private static string UniquePrefix() => $"T{Guid.NewGuid():N}"[..9];
+    private Task<PagedResult<BrandListItem>> GetPageAsync(ListCriteria criteria, CommandCounter? counter = null) =>
+        new BrandListQuery(database.CreateContext(counter ?? new CommandCounter())).GetPageAsync(criteria, CancellationToken.None);
 
-    private Task<PagedResult<BrandListItem>> GetPageAsync(ListCriteria criteria, CommandCounter? counter = null)
-    {
-        var options = new DbContextOptionsBuilder<AutoHandelDbContext>()
-            .UseSqlServer(database.ConnectionString)
-            .AddInterceptors(counter ?? new CommandCounter())
-            .Options;
-        return new BrandListQuery(new AutoHandelDbContext(options)).GetPageAsync(criteria, CancellationToken.None);
-    }
-
+    // The country gets the prefix too, so search by country can be tested.
     private async Task SeedBrandsAsync(string prefix, params (string Name, string? Country)[] brands)
     {
         foreach (var (name, country) in brands)
@@ -130,20 +118,9 @@ public sealed class BrandListQueryTests(TestDatabase database)
         }
     }
 
-    // Saved through the real infrastructure: the interceptors mark new rows active and fill the timestamps.
-    private Task SeedAsync(Brand brand) => SaveAsync(db => db.Brands.Add(brand));
+    private Task SeedAsync(Brand brand) => database.SaveAsync(db => db.Brands.Add(brand));
 
     // Archived the way the app does it: Remove becomes IsActive = 0 (soft delete interceptor).
-    private Task ArchiveAsync(int brandId) => SaveAsync(db => db.Brands.Remove(db.Brands.Single(b => b.BrandId == brandId)));
-
-    private async Task SaveAsync(Action<AutoHandelDbContext> change)
-    {
-        await using var services = new ServiceCollection()
-            .AddLogging()
-            .AddInfrastructure(database.ConnectionString)
-            .BuildServiceProvider();
-        await using var scope = services.CreateAsyncScope();
-        change(scope.ServiceProvider.GetRequiredService<AutoHandelDbContext>());
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(CancellationToken.None);
-    }
+    private Task ArchiveAsync(int brandId) =>
+        database.SaveAsync(db => db.Brands.Remove(db.Brands.Single(b => b.BrandId == brandId)));
 }

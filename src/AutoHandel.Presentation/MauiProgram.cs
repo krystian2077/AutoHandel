@@ -55,6 +55,20 @@ public static class MauiProgram
         services.AddTransient<BrandsViewModel>();
         services.AddTransient<CountriesPage>();
         services.AddTransient<CountriesViewModel>();
+        services.AddTransient<BranchesPage>();
+        services.AddTransient<BranchesViewModel>();
+        services.AddTransient<CustomersPage>();
+        services.AddTransient<CustomersViewModel>();
+        services.AddTransient<PurchaseSourcesPage>();
+        services.AddTransient<PurchaseSourcesViewModel>();
+        services.AddTransient<ServiceProvidersPage>();
+        services.AddTransient<ServiceProvidersViewModel>();
+        services.AddTransient<CostCategoriesPage>();
+        services.AddTransient<CostCategoriesViewModel>();
+        services.AddTransient<TaxScenariosPage>();
+        services.AddTransient<TaxScenariosViewModel>();
+        services.AddTransient<CompanySettingsPage>();
+        services.AddTransient<CompanySettingsViewModel>();
         services.AddTransient<SettingsPage>();
         services.AddTransient<SettingsViewModel>();
     }

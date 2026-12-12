@@ -44,7 +44,7 @@
             Route="{x:Static nav:Routes.Sales}" />
         <ShellContent
             Title="{x:Static strings:AppResources.ModuleCustomers}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:CustomersPage}"
             Route="{x:Static nav:Routes.Customers}" />
     </FlyoutItem>
 
@@ -74,7 +74,7 @@
     <FlyoutItem Title="{x:Static strings:AppResources.GroupRecords}">
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsCostCategories}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:CostCategoriesPage}"
             Route="{x:Static nav:Routes.CostCategories}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsCountries}"
@@ -94,23 +94,23 @@
             Route="{x:Static nav:Routes.Models}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsBranches}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:BranchesPage}"
             Route="{x:Static nav:Routes.Branches}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsTaxScenarios}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:TaxScenariosPage}"
             Route="{x:Static nav:Routes.TaxScenarios}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsServiceProviders}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:ServiceProvidersPage}"
             Route="{x:Static nav:Routes.ServiceProviders}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsCompanySettings}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:CompanySettingsPage}"
             Route="{x:Static nav:Routes.CompanySettings}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsPurchaseSources}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:PurchaseSourcesPage}"
             Route="{x:Static nav:Routes.PurchaseSources}" />
     </FlyoutItem>
 

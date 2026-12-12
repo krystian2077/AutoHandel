@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    PurchaseSources list: the shared DataListView builds the filter bar, columns, rows and pager from the view model's
+    TableDescriptor. AppearingBehavior loads fresh data every time the page is shown.
+-->
+<ContentPage
+    x:Class="AutoHandel.Presentation.Views.PurchaseSourcesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:AutoHandel.Presentation.Controls"
+    xmlns:helpers="clr-namespace:AutoHandel.Presentation.Helpers"
+    xmlns:vm="clr-namespace:AutoHandel.Presentation.ViewModels"
+    x:DataType="vm:PurchaseSourcesViewModel">
+
+    <ContentPage.Behaviors>
+        <helpers:AppearingBehavior Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <controls:DataListView Padding="{StaticResource PagePadding}" />
+
+</ContentPage>

@@ -1,6 +1,6 @@
-using System.Globalization;
 using System.Linq.Expressions;
 using AutoHandel.Application.Countries;
+using AutoHandel.Domain.Common;
 using AutoHandel.Domain.Entities;
 
 namespace AutoHandel.Infrastructure.Persistence.Queries;
@@ -13,7 +13,7 @@ public sealed class CountryListQuery(AutoHandelDbContext db) : ListQueryBase<Cou
         CountryId = c.CountryId,
         Name = c.Name,
         IsoCode = c.IsoCode,
-        Zone = c.Zone,
+        Zone = (CountryZone)c.Zone,
         CurrencyCode = c.CurrencyCode,
         DefaultDutyRate = c.DefaultDutyRate,
     };
@@ -33,11 +33,7 @@ public sealed class CountryListQuery(AutoHandelDbContext db) : ListQueryBase<Cou
     protected override IQueryable<CountryListItem> ApplySearch(IQueryable<CountryListItem> items, string search) =>
         items.Where(c => c.Name.Contains(search) || c.IsoCode.Contains(search) || c.CurrencyCode.Contains(search));
 
-    // A value that is not a zone number is ignored instead of failing: the filter comes from the screen.
     protected override IQueryable<CountryListItem> ApplyFilters(
         IQueryable<CountryListItem> items, IReadOnlyDictionary<string, string> filters) =>
-        filters.TryGetValue(CountryListFilters.Zone, out var value)
-            && byte.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var zone)
-                ? items.Where(c => c.Zone == zone)
-                : items;
+        TryGetEnumFilter<CountryZone>(filters, CountryListFilters.Zone, out var zone) ? items.Where(c => c.Zone == zone) : items;
 }

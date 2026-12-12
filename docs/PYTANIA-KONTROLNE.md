@@ -286,3 +286,19 @@ bazowa `CollectionViewModel` pozwala wspólnemu widokowi wiązać się z każdą
 **57. Jak testujesz ViewModel, skoro projekt MAUI nie jest zwykłą biblioteką?**
 Projekt `AutoHandel.Presentation.Tests` kompiluje pliki z `ViewModels/Base` jako podlinkowane źródła (ADR-025).
 Te klasy używają tylko typów .NET, więc testy uruchamiają dokładnie ten kod, co aplikacja.
+
+**58. Jakie stany ma każdy ekran listy i skąd ViewModel wie, który pokazać?**
+Pięć (rozdz. 21 PDF): ładowanie, dane, pusto, brak wyników filtra, błąd. `CollectionViewModel` po zapytaniu ustawia
+`State`: są wiersze → `Data`; zero wierszy i wpisane wyszukiwanie lub filtr → `NoResults` (przycisk „Wyczyść filtry”);
+zero bez kryteriów → `Empty`; wyjątek → `Error` (przycisk „Spróbuj ponownie”, stare wiersze znikają). Widok wiąże się
+z bool-ami `IsEmpty`, `HasNoResults`, `HasError`, bo XAML pokazuje/ukrywa kontrolkę tylko po bool.
+
+**59. Dlaczego kody słownikowe (tinyint) są enumami w Domain, a teksty w zasobach?**
+Liczba w bazie (`Type = 2`) nic nie mówi w kodzie; `PurchaseSourceType.Auction` mówi. Enum jest regułą biznesową, więc
+żyje w Domain (bez zależności). Polski tekst to sprawa UI, więc jest w `AppResources.resx` pod kluczem
+`PurchaseSourceTypeAuction`; test `AppResources_EveryEnumValue_HasPolishLabel` pilnuje, żeby żadnej wartości nie zabrakło.
+
+**60. Jak lista klientów chroni PESEL?**
+Projekcja czyta tylko `HasPesel = c.Pesel != null` – SQL zwraca bit, a nie zaszyfrowane bajty, więc lista nie może
+niczego odszyfrować ani wypisać (ADR-018). Ekran pokazuje maskę `•••••••••••`. Szukanie po PESEL przyjdzie później
+przez `PeselHash`, nigdy przez odszyfrowanie całej tabeli.

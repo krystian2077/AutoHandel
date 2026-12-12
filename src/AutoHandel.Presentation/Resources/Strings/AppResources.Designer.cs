@@ -67,6 +67,15 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Prefiks numeracji.
+        /// </summary>
+        public static string BranchesColumnPrefix {
+            get {
+                return ResourceManager.GetString("BranchesColumnPrefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Kraj pochodzenia.
         /// </summary>
         public static string BrandsColumnCountry {
@@ -90,6 +99,141 @@ namespace AutoHandel.Presentation.Resources.Strings {
         public static string BrandsColumnName {
             get {
                 return ResourceManager.GetString("BrandsColumnName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Miasto.
+        /// </summary>
+        public static string ColumnCity {
+            get {
+                return ResourceManager.GetString("ColumnCity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to E-mail.
+        /// </summary>
+        public static string ColumnEmail {
+            get {
+                return ResourceManager.GetString("ColumnEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nazwa.
+        /// </summary>
+        public static string ColumnName {
+            get {
+                return ResourceManager.GetString("ColumnName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NIP.
+        /// </summary>
+        public static string ColumnNip {
+            get {
+                return ResourceManager.GetString("ColumnNip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Telefon.
+        /// </summary>
+        public static string ColumnPhone {
+            get {
+                return ResourceManager.GetString("ColumnPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ulica.
+        /// </summary>
+        public static string ColumnStreet {
+            get {
+                return ResourceManager.GetString("ColumnStreet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Typ.
+        /// </summary>
+        public static string ColumnType {
+            get {
+                return ResourceManager.GetString("ColumnType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nie.
+        /// </summary>
+        public static string CommonNo {
+            get {
+                return ResourceManager.GetString("CommonNo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tak.
+        /// </summary>
+        public static string CommonYes {
+            get {
+                return ResourceManager.GetString("CommonYes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opis.
+        /// </summary>
+        public static string CompanySettingsColumnDescription {
+            get {
+                return ResourceManager.GetString("CompanySettingsColumnDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Klucz.
+        /// </summary>
+        public static string CompanySettingsColumnKey {
+            get {
+                return ResourceManager.GetString("CompanySettingsColumnKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wartość.
+        /// </summary>
+        public static string CompanySettingsColumnValue {
+            get {
+                return ResourceManager.GetString("CompanySettingsColumnValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to W marży.
+        /// </summary>
+        public static string CostCategoriesColumnInMargin {
+            get {
+                return ResourceManager.GetString("CostCategoriesColumnInMargin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Podatek.
+        /// </summary>
+        public static string CostCategoriesColumnIsTax {
+            get {
+                return ResourceManager.GetString("CostCategoriesColumnIsTax", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kolejność.
+        /// </summary>
+        public static string CostCategoriesColumnOrder {
+            get {
+                return ResourceManager.GetString("CostCategoriesColumnOrder", resourceCulture);
             }
         }
         
@@ -135,6 +279,87 @@ namespace AutoHandel.Presentation.Resources.Strings {
         public static string CountriesColumnZone {
             get {
                 return ResourceManager.GetString("CountriesColumnZone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to EFTA/EOG.
+        /// </summary>
+        public static string CountryZoneEftaEea {
+            get {
+                return ResourceManager.GetString("CountryZoneEftaEea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UE.
+        /// </summary>
+        public static string CountryZoneEuropeanUnion {
+            get {
+                return ResourceManager.GetString("CountryZoneEuropeanUnion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spoza UE.
+        /// </summary>
+        public static string CountryZoneOutsideEu {
+            get {
+                return ResourceManager.GetString("CountryZoneOutsideEu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Firma.
+        /// </summary>
+        public static string CustomerKindCompany {
+            get {
+                return ResourceManager.GetString("CustomerKindCompany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Osoba.
+        /// </summary>
+        public static string CustomerKindPerson {
+            get {
+                return ResourceManager.GetString("CustomerKindPerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zgoda RODO.
+        /// </summary>
+        public static string CustomersColumnGdpr {
+            get {
+                return ResourceManager.GetString("CustomersColumnGdpr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rodzaj.
+        /// </summary>
+        public static string CustomersColumnKind {
+            get {
+                return ResourceManager.GetString("CustomersColumnKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Klient.
+        /// </summary>
+        public static string CustomersColumnName {
+            get {
+                return ResourceManager.GetString("CustomersColumnName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PESEL.
+        /// </summary>
+        public static string CustomersColumnPesel {
+            get {
+                return ResourceManager.GetString("CustomersColumnPesel", resourceCulture);
             }
         }
         
@@ -220,6 +445,15 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Wyczyść filtry.
+        /// </summary>
+        public static string ListClearFilters {
+            get {
+                return ResourceManager.GetString("ListClearFilters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Brak pozycji do wyświetlenia..
         /// </summary>
         public static string ListEmpty {
@@ -247,11 +481,29 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Wczytywanie….
+        /// </summary>
+        public static string ListLoading {
+            get {
+                return ResourceManager.GetString("ListLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Następna.
         /// </summary>
         public static string ListNext {
             get {
                 return ResourceManager.GetString("ListNext", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brak wyników dla wybranego wyszukiwania i filtrów..
+        /// </summary>
+        public static string ListNoResults {
+            get {
+                return ResourceManager.GetString("ListNoResults", resourceCulture);
             }
         }
         
@@ -297,6 +549,15 @@ namespace AutoHandel.Presentation.Resources.Strings {
         public static string ListResults {
             get {
                 return ResourceManager.GetString("ListResults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spróbuj ponownie.
+        /// </summary>
+        public static string ListRetry {
+            get {
+                return ResourceManager.GetString("ListRetry", resourceCulture);
             }
         }
         
@@ -427,6 +688,60 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Prowizja.
+        /// </summary>
+        public static string PurchaseSourcesColumnCommission {
+            get {
+                return ResourceManager.GetString("PurchaseSourcesColumnCommission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Strona WWW.
+        /// </summary>
+        public static string PurchaseSourcesColumnWebsite {
+            get {
+                return ResourceManager.GetString("PurchaseSourcesColumnWebsite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Aukcja.
+        /// </summary>
+        public static string PurchaseSourceTypeAuction {
+            get {
+                return ResourceManager.GetString("PurchaseSourceTypeAuction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dealer.
+        /// </summary>
+        public static string PurchaseSourceTypeDealer {
+            get {
+                return ResourceManager.GetString("PurchaseSourceTypeDealer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Portal ogłoszeniowy.
+        /// </summary>
+        public static string PurchaseSourceTypePortal {
+            get {
+                return ResourceManager.GetString("PurchaseSourceTypePortal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Osoba prywatna.
+        /// </summary>
+        public static string PurchaseSourceTypePrivate {
+            get {
+                return ResourceManager.GetString("PurchaseSourceTypePrivate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Oddziały.
         /// </summary>
         public static string RecordsBranches {
@@ -517,6 +832,87 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ocena.
+        /// </summary>
+        public static string ServiceProvidersColumnRating {
+            get {
+                return ResourceManager.GetString("ServiceProvidersColumnRating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Specjalizacja.
+        /// </summary>
+        public static string ServiceProvidersColumnSpecialization {
+            get {
+                return ResourceManager.GetString("ServiceProvidersColumnSpecialization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blacharnia i lakiernia.
+        /// </summary>
+        public static string ServiceProviderSpecializationBodyShop {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationBodyShop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Agencja celna.
+        /// </summary>
+        public static string ServiceProviderSpecializationCustomsAgency {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationCustomsAgency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Detailing.
+        /// </summary>
+        public static string ServiceProviderSpecializationDetailing {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationDetailing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mechanik.
+        /// </summary>
+        public static string ServiceProviderSpecializationMechanic {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationMechanic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inne.
+        /// </summary>
+        public static string ServiceProviderSpecializationOther {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tłumacz.
+        /// </summary>
+        public static string ServiceProviderSpecializationTranslator {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationTranslator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transport.
+        /// </summary>
+        public static string ServiceProviderSpecializationTransport {
+            get {
+                return ResourceManager.GetString("ServiceProviderSpecializationTransport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Wygląd.
         /// </summary>
         public static string SettingsAppearance {
@@ -562,6 +958,96 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Zakup.
+        /// </summary>
+        public static string TaxScenarioKindPurchase {
+            get {
+                return ResourceManager.GetString("TaxScenarioKindPurchase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sprzedaż.
+        /// </summary>
+        public static string TaxScenarioKindSale {
+            get {
+                return ResourceManager.GetString("TaxScenarioKindSale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kod.
+        /// </summary>
+        public static string TaxScenariosColumnCode {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cło.
+        /// </summary>
+        public static string TaxScenariosColumnDuty {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnDuty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Akcyza.
+        /// </summary>
+        public static string TaxScenariosColumnExcise {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnExcise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to VAT importowy.
+        /// </summary>
+        public static string TaxScenariosColumnImportVat {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnImportVat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rodzaj.
+        /// </summary>
+        public static string TaxScenariosColumnKind {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to VAT-marża.
+        /// </summary>
+        public static string TaxScenariosColumnMargin {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnMargin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PCC.
+        /// </summary>
+        public static string TaxScenariosColumnPcc {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnPcc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stawka VAT.
+        /// </summary>
+        public static string TaxScenariosColumnVatRate {
+            get {
+                return ResourceManager.GetString("TaxScenariosColumnVatRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ciemny.
         /// </summary>
         public static string ThemeDark {
@@ -587,32 +1073,5 @@ namespace AutoHandel.Presentation.Resources.Strings {
                 return ResourceManager.GetString("ThemeSystem", resourceCulture);
             }
         }
-        /// <summary>
-        ///   Looks up a localized string similar to EFTA/EOG.
-        /// </summary>
-        public static string ZoneEfta {
-            get {
-                return ResourceManager.GetString("ZoneEfta", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to UE.
-        /// </summary>
-        public static string ZoneEu {
-            get {
-                return ResourceManager.GetString("ZoneEu", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Spoza UE.
-        /// </summary>
-        public static string ZoneOutsideEu {
-            get {
-                return ResourceManager.GetString("ZoneOutsideEu", resourceCulture);
-            }
-        }
-        
     }
 }

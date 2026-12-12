@@ -19,19 +19,15 @@ public sealed class DataListView : ContentView
 
     private static Grid Build(CollectionViewModel viewModel)
     {
-        var errorLabel = new Label { Text = AppResources.ListError, Style = Resource<Style>("SecondaryText") };
-        errorLabel.SetBinding(IsVisibleProperty, static (CollectionViewModel vm) => vm.HasError);
-
         var grid = new Grid
         {
-            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
+            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
             RowSpacing = Resource<double>("SpacingS"),
         };
         grid.Add(new FilterBar(), 0, 0);
-        grid.Add(errorLabel, 0, 1);
-        grid.Add(BuildHeader(viewModel), 0, 2);
-        grid.Add(BuildRows(viewModel.Table), 0, 3);
-        grid.Add(new PagerBar(), 0, 4);
+        grid.Add(BuildHeader(viewModel), 0, 1);
+        grid.Add(BuildRows(viewModel), 0, 2);
+        grid.Add(new PagerBar(), 0, 3);
         return grid;
     }
 
@@ -50,22 +46,52 @@ public sealed class DataListView : ContentView
         return header;
     }
 
-    private static CollectionView BuildRows(TableDescriptor table)
+    private static CollectionView BuildRows(CollectionViewModel viewModel)
     {
         var rows = new CollectionView
         {
             SelectionMode = SelectionMode.Single,
-            ItemTemplate = new DataTemplate(() => BuildRow(table)),
-            EmptyView = new Label
-            {
-                Text = AppResources.ListEmpty,
-                Style = Resource<Style>("SecondaryText"),
-                Margin = Resource<Thickness>("CardPadding"),
-            },
+            ItemTemplate = new DataTemplate(() => BuildRow(viewModel.Table)),
+            EmptyView = BuildStates(viewModel),
         };
         rows.SetBinding(ItemsView.ItemsSourceProperty, static (CollectionViewModel vm) => vm.Rows);
         return rows;
     }
+
+    // Shown instead of rows when there are none: one message per screen state (documentation chapter 21).
+    private static VerticalStackLayout BuildStates(CollectionViewModel viewModel)
+    {
+        var loading = new HorizontalStackLayout { Spacing = Resource<double>("SpacingS") };
+        loading.Add(new ActivityIndicator { IsRunning = true });
+        loading.Add(Message(AppResources.ListLoading));
+        loading.SetBinding(IsVisibleProperty, static (CollectionViewModel vm) => vm.IsFirstLoad);
+
+        var empty = Message(AppResources.ListEmpty);
+        empty.SetBinding(IsVisibleProperty, static (CollectionViewModel vm) => vm.IsEmpty);
+
+        var noResults = MessageWithAction(AppResources.ListNoResults, AppResources.ListClearFilters, viewModel.ClearCommand);
+        noResults.SetBinding(IsVisibleProperty, static (CollectionViewModel vm) => vm.HasNoResults);
+
+        var error = MessageWithAction(AppResources.ListError, AppResources.ListRetry, viewModel.LoadCommand);
+        error.SetBinding(IsVisibleProperty, static (CollectionViewModel vm) => vm.HasError);
+
+        return new VerticalStackLayout
+        {
+            BindingContext = viewModel,
+            Padding = Resource<Thickness>("CardPadding"),
+            Children = { loading, empty, noResults, error },
+        };
+    }
+
+    private static Label Message(string text) =>
+        new() { Text = text, Style = Resource<Style>("SecondaryText"), VerticalOptions = LayoutOptions.Center };
+
+    private static VerticalStackLayout MessageWithAction(string text, string action, System.Windows.Input.ICommand command) =>
+        new()
+        {
+            Spacing = Resource<double>("SpacingS"),
+            Children = { Message(text), new Button { Text = action, Command = command, HorizontalOptions = LayoutOptions.Start } },
+        };
 
     // Bound by property name from the description: the row type is known only at run time.
     private static Grid BuildRow(TableDescriptor table)

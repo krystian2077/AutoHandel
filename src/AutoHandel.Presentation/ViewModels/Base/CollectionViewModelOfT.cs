@@ -20,6 +20,8 @@ public abstract class CollectionViewModel<TItem>(TableDescriptor<TItem> table, I
     /// <summary>The one step a concrete list fills in: get the page for these criteria.</summary>
     protected abstract Task<PagedResult<TItem>> LoadPageAsync(ListCriteria criteria, CancellationToken ct);
 
+    private protected sealed override void ClearRows() => Items.Clear();
+
     private protected sealed override async Task<(int TotalCount, int TotalPages)> LoadAndShowAsync(
         ListCriteria criteria, CancellationToken ct)
     {

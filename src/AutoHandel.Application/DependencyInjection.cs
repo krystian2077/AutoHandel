@@ -1,7 +1,14 @@
+using AutoHandel.Application.Branches;
 using AutoHandel.Application.Brands;
 using AutoHandel.Application.Common.Lists;
 using AutoHandel.Application.Common.Messaging;
+using AutoHandel.Application.CompanySettings;
+using AutoHandel.Application.CostCategories;
 using AutoHandel.Application.Countries;
+using AutoHandel.Application.Customers;
+using AutoHandel.Application.PurchaseSources;
+using AutoHandel.Application.ServiceProviders;
+using AutoHandel.Application.TaxScenarios;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AutoHandel.Application;
@@ -17,6 +24,13 @@ public static class DependencyInjection
         // Lists: the generic handler for each list item type; Infrastructure registers the matching IListQuery.
         services.AddList<BrandListItem>();
         services.AddList<CountryListItem>();
+        services.AddList<BranchListItem>();
+        services.AddList<CustomerListItem>();
+        services.AddList<PurchaseSourceListItem>();
+        services.AddList<ServiceProviderListItem>();
+        services.AddList<CostCategoryListItem>();
+        services.AddList<TaxScenarioListItem>();
+        services.AddList<CompanySettingListItem>();
 
         // Command handlers and validators are registered one by one as the features arrive, for example:
         // services.AddScoped<ICommandHandler<PurchaseVehicleCommand, Result<int>>, PurchaseVehicleHandler>();
