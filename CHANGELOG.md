@@ -41,6 +41,8 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 - Docs: `docs/PYTANIA-KONTROLNE.md` (control questions) and Claude Code command `/przepytaj` (oral exam practice).
 
 ### Changed
+- Database scripts: the `db/generate_schema.py` header and a note in `db/101_widen_exchange_rates.sql` say that
+  exchange rates are `decimal(12,6)` after script 101 (`001_schema.sql` is released and stays unchanged).
 - Docs: `README.md` separates what is ready from what is planned and shows the CI badge; `CLAUDE.md` and
   `docs/DECISIONS.md` updated with the scope and rules settled after lab 1; ADR-010 lab scope superseded by ADR-024.
 - Presentation uses the full name `Microsoft.Maui.Controls.Application`, because `Application` now also
