@@ -29,6 +29,10 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
   tests on LocalDB, test results and coverage as an artifact.
 - Menu: Records group gets Branches (`Oddziały`) and Company settings (`Ustawienia firmy`), Settings group gets
   Audit log (`Dziennik zmian`), all on `PlaceholderPage` for now; Records sorted alphabetically in Polish.
+- CI: a new push cancels the older run of the same branch (not on `main`), NuGet package cache, coverage table
+  in the run summary by ReportGenerator 5.6.3 (local tool in `dotnet-tools.json`).
+- `.github/dependabot.yml` (weekly NuGet and GitHub Actions updates, minor and patch grouped) and a pull request
+  template with the Definition of Done checklist.
 
 - Docs: build plan v2 (`docs/PLAN-BUDOWY.md`) after lab 1 – P0 clean-up, phases for labs 2–5 covering all 33
   tables, hand-written `[R]` steps, ready Claude Code prompts and lab questions per step, coverage matrix.
