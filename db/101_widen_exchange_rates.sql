@@ -7,6 +7,8 @@
    SQL Server cannot change the type of a column that has a DEFAULT or CHECK constraint,
    so for Purchase they are dropped and created again with the same names and rules.
    Idempotent: each column is changed only while its scale is still 4.
+   Note: the header of 001_schema.sql still says "exchange rates decimal(10,4)". 001 is released and is not
+   edited, so that line is out of date: after this script every rate column is decimal(12,6).
    Requires: 001_schema.sql. Run before 003_demo_data.sql (demo data uses 6-decimal rates).
    Run: sqlcmd -S localhost -E -C -d AutoHandel -i db/101_widen_exchange_rates.sql
    ============================================================================ */
