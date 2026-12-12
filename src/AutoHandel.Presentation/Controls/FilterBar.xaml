@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Top of every list: search box, one picker per filter, result counter, Clear and Refresh.
+    It binds to the non-generic CollectionViewModel, so the same bar serves all lists.
+-->
+<ContentView
+    x:Class="AutoHandel.Presentation.Controls.FilterBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:base="clr-namespace:AutoHandel.Presentation.ViewModels.Base"
+    xmlns:strings="clr-namespace:AutoHandel.Presentation.Resources.Strings"
+    x:DataType="base:CollectionViewModel">
+
+    <FlexLayout AlignItems="Center" Wrap="Wrap">
+        <Entry
+            Margin="{StaticResource ToolbarItemMargin}"
+            ClearButtonVisibility="WhileEditing"
+            Placeholder="{x:Static strings:AppResources.ListSearchPlaceholder}"
+            Text="{Binding SearchText}"
+            WidthRequest="280" />
+
+        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Filters}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="base:ListFilter">
+                    <Picker
+                        Title="{Binding Descriptor.Label}"
+                        Margin="{StaticResource ToolbarItemMargin}"
+                        ItemDisplayBinding="{Binding Label, x:DataType=base:FilterOption}"
+                        ItemsSource="{Binding Options}"
+                        SelectedItem="{Binding SelectedOption}"
+                        WidthRequest="200" />
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </HorizontalStackLayout>
+
+        <Button Margin="{StaticResource ToolbarItemMargin}" Command="{Binding ClearCommand}" Text="{x:Static strings:AppResources.ListClear}" />
+        <Button Margin="{StaticResource ToolbarItemMargin}" Command="{Binding LoadCommand}" Text="{x:Static strings:AppResources.ListRefresh}" />
+        <ActivityIndicator Margin="{StaticResource ToolbarItemMargin}" IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
+
+        <Label Margin="{StaticResource ToolbarItemMargin}" Style="{StaticResource SecondaryText}" VerticalOptions="Center">
+            <Label.FormattedText>
+                <FormattedString>
+                    <Span Text="{x:Static strings:AppResources.ListResults}" />
+                    <Span Text=" " />
+                    <Span Text="{Binding TotalCount}" />
+                </FormattedString>
+            </Label.FormattedText>
+        </Label>
+    </FlexLayout>
+
+</ContentView>

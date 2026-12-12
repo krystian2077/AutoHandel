@@ -78,7 +78,7 @@
             Route="{x:Static nav:Routes.CostCategories}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsCountries}"
-            ContentTemplate="{DataTemplate views:PlaceholderPage}"
+            ContentTemplate="{DataTemplate views:CountriesPage}"
             Route="{x:Static nav:Routes.Countries}" />
         <ShellContent
             Title="{x:Static strings:AppResources.RecordsLocations}"

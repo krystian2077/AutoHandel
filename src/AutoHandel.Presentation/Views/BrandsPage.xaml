@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Brand list (documentation chapter 22, "Kartoteki"). First list of the project, written after the lecture
-    example; the list engine (step 1.2) adds search, sorting and paging to the same layout.
-    x:DataType makes the bindings compiled: a wrong property name is a build error, not a silent runtime bug.
+    Brands list: the shared DataListView builds the filter bar, columns, rows and pager from the view model's
+    TableDescriptor. AppearingBehavior loads fresh data every time the page is shown.
 -->
 <ContentPage
     x:Class="AutoHandel.Presentation.Views.BrandsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:brands="clr-namespace:AutoHandel.Application.Brands;assembly=AutoHandel.Application"
+    xmlns:controls="clr-namespace:AutoHandel.Presentation.Controls"
     xmlns:helpers="clr-namespace:AutoHandel.Presentation.Helpers"
-    xmlns:strings="clr-namespace:AutoHandel.Presentation.Resources.Strings"
     xmlns:vm="clr-namespace:AutoHandel.Presentation.ViewModels"
     x:DataType="vm:BrandsViewModel">
 
@@ -18,43 +16,6 @@
         <helpers:AppearingBehavior Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
-    <Grid
-        Padding="{StaticResource PagePadding}"
-        RowDefinitions="Auto,Auto,*"
-        RowSpacing="{StaticResource SpacingM}">
-
-        <HorizontalStackLayout Spacing="{StaticResource SpacingM}">
-            <Button
-                Command="{Binding LoadCommand}"
-                Style="{StaticResource PrimaryButton}"
-                Text="{x:Static strings:AppResources.ListRefresh}" />
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-        </HorizontalStackLayout>
-
-        <!-- Column headers share the column widths with the rows below. -->
-        <Grid Grid.Row="1" Padding="{StaticResource SpacingM}" ColumnDefinitions="2*,2*,*">
-            <Label Style="{StaticResource Caption}" Text="{x:Static strings:AppResources.BrandsColumnName}" />
-            <Label Grid.Column="1" Style="{StaticResource Caption}" Text="{x:Static strings:AppResources.BrandsColumnCountry}" />
-            <Label Grid.Column="2" Style="{StaticResource Caption}" Text="{x:Static strings:AppResources.BrandsColumnModels}" />
-        </Grid>
-
-        <CollectionView Grid.Row="2" ItemsSource="{Binding Brands}" SelectionMode="Single">
-            <CollectionView.EmptyView>
-                <Label
-                    Margin="{StaticResource CardPadding}"
-                    Style="{StaticResource SecondaryText}"
-                    Text="{x:Static strings:AppResources.ListEmpty}" />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="brands:BrandListItem">
-                    <Grid Padding="{StaticResource SpacingM}" ColumnDefinitions="2*,2*,*">
-                        <Label Text="{Binding Name}" />
-                        <Label Grid.Column="1" Style="{StaticResource SecondaryText}" Text="{Binding CountryOfOrigin}" />
-                        <Label Grid.Column="2" Text="{Binding ModelCount}" />
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
+    <controls:DataListView Padding="{StaticResource PagePadding}" />
 
 </ContentPage>

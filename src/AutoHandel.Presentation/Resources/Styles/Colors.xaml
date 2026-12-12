@@ -53,6 +53,10 @@
     <Thickness x:Key="PagePadding">32,24</Thickness>
     <Thickness x:Key="CardPadding">24</Thickness>
     <Thickness x:Key="ButtonPadding">16,8</Thickness>
+    <!-- Toolbar item (filter bar): gap to the right and below, so wrapped items keep their distance -->
+    <Thickness x:Key="ToolbarItemMargin">0,0,12,8</Thickness>
+    <!-- Table row and column header: 12 px left and right, 8 px top and bottom -->
+    <Thickness x:Key="TableCellPadding">12,8</Thickness>
 
     <!-- Shape: 8 px for fields and buttons, 12 px for cards -->
     <x:Int32 x:Key="ControlCornerRadius">8</x:Int32>

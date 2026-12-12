@@ -53,6 +53,8 @@ public static class MauiProgram
         services.AddTransient<PlaceholderPage>();
         services.AddTransient<BrandsPage>();
         services.AddTransient<BrandsViewModel>();
+        services.AddTransient<CountriesPage>();
+        services.AddTransient<CountriesViewModel>();
         services.AddTransient<SettingsPage>();
         services.AddTransient<SettingsViewModel>();
     }

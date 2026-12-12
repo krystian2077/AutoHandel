@@ -127,7 +127,7 @@ Język zapytań w C#. Składnia zapytania (`from b in db.Brands where … select
 (`db.Brands.Where(…).Select(…)`) kompilują się do tego samego. EF tłumaczy drzewo wyrażeń na SQL.
 
 **25. Co to jest projekcja i dlaczego `XxxListItem`, a nie encja?**
-`Select(new BrandListItem(...))` pobiera tylko potrzebne kolumny, nie śledzi obiektów i nie wycieka encji do UI.
+`Select(b => new BrandListItem { Name = b.Name, ... })` pobiera tylko potrzebne kolumny, nie śledzi obiektów i nie wycieka encji do UI.
 Odpowiednik `TowarForView` z wykładu.
 
 **26. Po co `AsNoTracking()`?**
@@ -135,7 +135,7 @@ Lista tylko czyta, więc EF nie musi pamiętać obiektów do zapisu. Mniej pami�
 
 **27. Gdzie dzieje się filtrowanie i sortowanie: w C# czy w SQL?**
 W SQL. `Where`, `OrderBy`, `Skip`, `Take` na `IQueryable` są tłumaczone na `WHERE`, `ORDER BY`, `OFFSET/FETCH`.
-Do pamięci trafia tylko jedna strona wyników. Kolumna sortowania pochodzi z białej listy w `TableDescriptor`,
+Do pamięci trafia tylko jedna strona wyników. Kolumna sortowania pochodzi z białej listy `SortColumns` w `ListQueryBase`,
 więc użytkownik nie wstrzyknie własnego wyrażenia.
 
 **28. Co to jest problem N+1 i jak go sprawdzasz?**
@@ -257,3 +257,32 @@ błędów i bez odświeżania.
 **51. Dlaczego w `BrandsViewModel` jest alias `IDispatcher`?**
 MAUI ma własny `IDispatcher` (wątek UI) w globalnych usingach. Alias mówi kompilatorowi, że chodzi o nasz
 dyspozytor zapytań z warstwy Application.
+
+**52. Co to jest Template Method i gdzie go używasz?**
+Klasa bazowa ustala kolejność kroków, a klasa pochodna wypełnia tylko te, które się różnią. `ListQueryBase.GetPageAsync`
+zawsze robi: projekcja → szukanie → filtry → liczenie → sortowanie → strona; `BrandListQuery` podaje tylko projekcję,
+kolumny do szukania i do sortowania. Tak samo `CollectionViewModel` (kiedy ładować) i `LoadPageAsync` (skąd).
+
+**53. Czym różni się `Expression<Func<T, X>>` od `Func<T, X>`?**
+`Func` to skompilowany kod, który da się tylko wykonać w C#. `Expression` to opis kodu (drzewo), który EF Core czyta
+i tłumaczy na SQL. Dlatego `Projection` i kolumny sortowania są typu `Expression`: z `Func` EF musiałby pobrać całą
+tabelę do pamięci i dopiero tam filtrować.
+
+**54. Dlaczego sortowanie idzie przez białą listę?**
+Z ekranu przychodzi tylko nazwa kolumny (tekst). `SortColumns` zamienia ją na nasze wyrażenie; nieznana nazwa
+(np. `"Name; DROP TABLE Brand"`) wraca do sortowania domyślnego. Tekst z UI nigdy nie staje się częścią SQL – jest na to
+test `GetPageAsync_UnknownSortColumn_FallsBackToName`.
+
+**55. Jak działa wyszukiwanie z opóźnieniem i po co anulowanie?**
+Każda zmiana `SearchText` anuluje poprzedni `CancellationTokenSource` i czeka 300 ms. Pisanie „Toyota” wysyła więc
+jedno zapytanie, nie sześć. Anulowanie chroni też przed wyścigiem: wolna, starsza odpowiedź nie nadpisze nowszej
+(test `LoadCommand_OlderSlowAnswerArrivesLast_ShowsNewerAnswer`).
+
+**56. Generyki i `where` – przykład z projektu?**
+`ListQueryBase<TEntity, TItem> where TEntity : class` – ograniczenie `class` jest potrzebne, bo `db.Set<TEntity>()`
+działa tylko dla typów referencyjnych. `CollectionViewModel<TItem>` ma typowane `Items`, a niegeneryczna klasa
+bazowa `CollectionViewModel` pozwala wspólnemu widokowi wiązać się z każdą listą przez `x:DataType`.
+
+**57. Jak testujesz ViewModel, skoro projekt MAUI nie jest zwykłą biblioteką?**
+Projekt `AutoHandel.Presentation.Tests` kompiluje pliki z `ViewModels/Base` jako podlinkowane źródła (ADR-025).
+Te klasy używają tylko typów .NET, więc testy uruchamiają dokładnie ten kod, co aplikacja.

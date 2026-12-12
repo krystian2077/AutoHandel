@@ -94,6 +94,51 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Waluta.
+        /// </summary>
+        public static string CountriesColumnCurrency {
+            get {
+                return ResourceManager.GetString("CountriesColumnCurrency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cło domyślne.
+        /// </summary>
+        public static string CountriesColumnDutyRate {
+            get {
+                return ResourceManager.GetString("CountriesColumnDutyRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kod ISO.
+        /// </summary>
+        public static string CountriesColumnIsoCode {
+            get {
+                return ResourceManager.GetString("CountriesColumnIsoCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nazwa.
+        /// </summary>
+        public static string CountriesColumnName {
+            get {
+                return ResourceManager.GetString("CountriesColumnName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Strefa.
+        /// </summary>
+        public static string CountriesColumnZone {
+            get {
+                return ResourceManager.GetString("CountriesColumnZone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Wystąpił błąd.
         /// </summary>
         public static string ErrorTitle {
@@ -166,6 +211,15 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Wyczyść.
+        /// </summary>
+        public static string ListClear {
+            get {
+                return ResourceManager.GetString("ListClear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Brak pozycji do wyświetlenia..
         /// </summary>
         public static string ListEmpty {
@@ -175,11 +229,83 @@ namespace AutoHandel.Presentation.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nie udało się wczytać listy. Spróbuj odświeżyć..
+        /// </summary>
+        public static string ListError {
+            get {
+                return ResourceManager.GetString("ListError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wszystkie.
+        /// </summary>
+        public static string ListFilterAll {
+            get {
+                return ResourceManager.GetString("ListFilterAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Następna.
+        /// </summary>
+        public static string ListNext {
+            get {
+                return ResourceManager.GetString("ListNext", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Strona.
+        /// </summary>
+        public static string ListPage {
+            get {
+                return ResourceManager.GetString("ListPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to z.
+        /// </summary>
+        public static string ListPageOf {
+            get {
+                return ResourceManager.GetString("ListPageOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Poprzednia.
+        /// </summary>
+        public static string ListPrevious {
+            get {
+                return ResourceManager.GetString("ListPrevious", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Odśwież.
         /// </summary>
         public static string ListRefresh {
             get {
                 return ResourceManager.GetString("ListRefresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wyników:.
+        /// </summary>
+        public static string ListResults {
+            get {
+                return ResourceManager.GetString("ListResults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Szukaj….
+        /// </summary>
+        public static string ListSearchPlaceholder {
+            get {
+                return ResourceManager.GetString("ListSearchPlaceholder", resourceCulture);
             }
         }
         
@@ -461,5 +587,32 @@ namespace AutoHandel.Presentation.Resources.Strings {
                 return ResourceManager.GetString("ThemeSystem", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to EFTA/EOG.
+        /// </summary>
+        public static string ZoneEfta {
+            get {
+                return ResourceManager.GetString("ZoneEfta", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UE.
+        /// </summary>
+        public static string ZoneEu {
+            get {
+                return ResourceManager.GetString("ZoneEu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spoza UE.
+        /// </summary>
+        public static string ZoneOutsideEu {
+            get {
+                return ResourceManager.GetString("ZoneOutsideEu", resourceCulture);
+            }
+        }
+        
     }
 }
