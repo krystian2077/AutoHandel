@@ -236,3 +236,14 @@ testy naprawdę chronią, a nie tylko ile linii wykonują.
 **48. Jak wygląda Twój proces pracy w Git?**
 Gałąź na każdy krok, Conventional Commits, PR do chronionego `main`, CI (format, build, testy, architektura),
 squash merge, tag `labN` po pokazaniu etapu. ADR-023.
+
+---
+
+## G. Nawigacja i Shell
+
+**49. Czym jest `ShellContent` i `Route` w `AppShell.xaml`?**
+`ShellContent` to jedna pozycja menu: tytuł plus strona, którą Shell tworzy dopiero przy pierwszym wejściu
+(`ContentTemplate` = leniwe tworzenie, więc start aplikacji jest szybki). Kilka `ShellContent` w jednym
+`FlyoutItem` daje zakładki. `Route` to nazwa adresu strony, np. `branches`; dzięki niej przechodzę z kodu przez
+`Shell.Current.GoToAsync("//branches")` zamiast trzymać referencję do strony. Nazwy tras są stałymi w
+`Navigation/Routes.cs`, więc literówkę złapie kompilator, a nie użytkownik.
