@@ -247,3 +247,13 @@ squash merge, tag `labN` po pokazaniu etapu. ADR-023.
 `FlyoutItem` daje zakładki. `Route` to nazwa adresu strony, np. `branches`; dzięki niej przechodzę z kodu przez
 `Shell.Current.GoToAsync("//branches")` zamiast trzymać referencję do strony. Nazwy tras są stałymi w
 `Navigation/Routes.cs`, więc literówkę złapie kompilator, a nie użytkownik.
+
+**50. Kiedy lista marek ładuje dane i dlaczego nie robi tego code-behind?**
+`AppearingBehavior` na stronie uruchamia `LoadCommand` przy każdym pokazaniu strony (pierwsze wejście i powrót
+do zakładki), więc dane są świeże. To zachowanie (Behavior) ustawione w XAML, a code-behind ma tylko
+`InitializeComponent` i `BindingContext`. Ładowanie w konstruktorze ViewModelu byłoby „odpal i zapomnij” bez obsługi
+błędów i bez odświeżania.
+
+**51. Dlaczego w `BrandsViewModel` jest alias `IDispatcher`?**
+MAUI ma własny `IDispatcher` (wątek UI) w globalnych usingach. Alias mówi kompilatorowi, że chodzi o nasz
+dyspozytor zapytań z warstwy Application.

@@ -129,4 +129,19 @@
   <data name="Ok" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="BrandsColumnCountry" xml:space="preserve">
+    <value>Kraj pochodzenia</value>
+  </data>
+  <data name="BrandsColumnModels" xml:space="preserve">
+    <value>Modele</value>
+  </data>
+  <data name="BrandsColumnName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="ListEmpty" xml:space="preserve">
+    <value>Brak pozycji do wyświetlenia.</value>
+  </data>
+  <data name="ListRefresh" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
 </root>

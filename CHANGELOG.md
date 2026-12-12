@@ -5,6 +5,11 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Added
+- Brand list (step 1.1): `GetBrandListQuery` → `GetBrandListHandler` → port `IBrandListQuery` → `BrandListQuery`
+  (EF projection with `AsNoTracking`, model count as a subquery), `BrandsViewModel` and `BrandsPage` with
+  `CollectionView` and an empty state; `AppearingBehavior` loads a list each time its page appears.
+- Tests: handler unit test, integration tests for the brand list (archived brand hidden, active model count,
+  one SQL query for the whole list).
 - `Domain/Common`: `Error`, `Result`, `Result<T>` (business failures as values, ADR-006) and `IResultFactory`.
 - `Application/Common`: CQRS-lite without MediatR – `ICommandHandler`, `IQueryHandler`, `IDispatcher`
   (a DI scope per call) with decorators Logging → Authorization (pass-through until F8) → Validation

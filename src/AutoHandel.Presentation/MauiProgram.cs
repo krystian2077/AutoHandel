@@ -51,6 +51,8 @@ public static class MauiProgram
     private static void AddViews(IServiceCollection services)
     {
         services.AddTransient<PlaceholderPage>();
+        services.AddTransient<BrandsPage>();
+        services.AddTransient<BrandsViewModel>();
         services.AddTransient<SettingsPage>();
         services.AddTransient<SettingsViewModel>();
     }
