@@ -1,6 +1,6 @@
 # AutoHandel – decisions and open items
 
-As of 10.12.2026. Claude Code: treat "Settled" as binding. Before doing anything that depends on an item
+As of 12.12.2026. Claude Code: treat "Settled" as binding. Before doing anything that depends on an item
 under "Open", ask Krystian (in Polish).
 
 ## Settled
@@ -21,7 +21,17 @@ under "Open", ask Krystian (in Polish).
 - **Charts:** Syncfusion; LiveCharts2 only as a fallback (e.g. until the licence key is registered).
 - **Platform:** .NET 10 LTS, MAUI Windows only, database-first (no EF migrations), own RelayCommand and validation.
 - **Tooling:** Git, GitHub account, Rider + DataGrip, Claude Code running locally on Windows.
-- **Lab 1:** Saturday 12.12.2026, 18:00. Scope: database + menu/navigation (plan: "Ścieżka na lab 1").
+- **Lab 1:** Saturday 12.12.2026, 18:00. Database + menu/navigation shown and accepted (tag `lab1`). The lecturer
+  (Artur Kornatka) called the model very strong, said the scope is at engineering-thesis level and accepts it.
+- **Scope of labs 2–5 = all 33 tables** (ADR-024, 12.12.2026): lists for all tables, forms for all except `AuditLog`
+  (system-only); `PriceHistory` through the "Change price" action. Coverage matrix: appendix A of `docs/PLAN-BUDOWY.md`.
+- **Build plan v2** (12.12.2026): `docs/PLAN-BUDOWY.md` with P0 clean-up, phases 1–4 = labs 2–5, `[R]` steps that
+  Krystian writes by hand (first list, first form, first modal), ready prompts and lab questions per step.
+- **Craftsman rules added after lab 1:** no personal data in `AuditLog` (ADR-017), PESEL encrypted with AES-GCM +
+  HMAC blind index (ADR-018), archive instead of delete with named query filters (ADR-019), navigation + modal
+  service (ADR-020), `Customer.CountryCode` stays an ISO code (ADR-021), generic forms for simple tables (ADR-022),
+  protected `main` + PR per step + squash merge (ADR-023).
+- **Control questions:** `docs/PYTANIA-KONTROLNE.md`, practised with `/przepytaj`.
 - **After the labs:** F6 customer & service, F7 finance, F8 company & security, F9 market & integrations, F10 product 1.0.
 - **Out of scope:** leasing and credit.
 - **Exchange rates `decimal(12,6)`** (11.12.2026, deviation from PDF ch. 20, which says `decimal(10,4)`): NBP quotes
@@ -32,10 +42,13 @@ under "Open", ask Krystian (in Polish).
   the query filter. `SoftDeleteInterceptor` sets `IsActive = true` on every added row. Covered by integration tests.
 
 ## Open (confirm with Krystian)
-- [ ] GitHub repository name; private until the end of the semester, public afterwards (portfolio)? Recommended: private now.
+- [ ] Repository visibility: private until the end of the semester, public afterwards (portfolio)? Recommended: private now.
 - [ ] Dates of labs 2–5.
-- [ ] Syncfusion Community licence key (register at syncfusion.com) – needed from the first chart (step 3.x).
-- [ ] GUS BIR key (application; a public test key exists) – needed in step 5.5.
+- [ ] Syncfusion Community licence key (register at syncfusion.com) – needed for charts in step 4.5 (lists use plain
+  MAUI `CollectionView`, LiveCharts2 is the fallback).
+- [ ] GUS BIR key (application; a public test key exists) – needed in step 4.6d.
 - [ ] KSeF test environment token – needed in F9.
-- [ ] Excise rates for HEV/PHEV in 2026 – check the act before step 2.5.
-- [ ] Consignment (Z9): is the consignment contract stored as a `Purchase` row? Demo data has none. Decide before step 4.2.
+- [ ] Excise rates for HEV/PHEV in 2026 – check the act before the import calculator (step 3.7).
+- [ ] Consignment (Z9): is the consignment contract stored as a `Purchase` row? Demo data has none. Decide before step 3.5 (simple purchase).
+- [ ] DPAPI scope for the PESEL key: `CurrentUser` (one Windows user) or `LocalMachine` (all users of the PC) – step 2.7.
+- [ ] Read access to PESEL logged as an audit entry (new operation `R` in `AuditLog`)? – step 2.7.
