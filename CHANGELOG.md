@@ -28,7 +28,19 @@ All notable changes to AutoHandel. Format based on [Keep a Changelog](https://ke
 - CI: `.github/workflows/ci.yml` on `windows-latest` – format check, Release build, all tests including integration
   tests on LocalDB, test results and coverage as an artifact.
 
+- Docs: build plan v2 (`docs/PLAN-BUDOWY.md`) after lab 1 – P0 clean-up, phases for labs 2–5 covering all 33
+  tables, hand-written `[R]` steps, ready Claude Code prompts and lab questions per step, coverage matrix.
+- Docs: ADR-017 audit log without personal data, ADR-018 PESEL encryption and blind index, ADR-019 archive instead
+  of delete with named query filters, ADR-020 navigation and modal windows, ADR-021 `Customer.CountryCode` without
+  FK, ADR-022 generic forms and business commands, ADR-023 Git workflow, ADR-024 lab scope covers all tables.
+- Docs: specification PDF version 1.1 (88 pages) – scope of all 33 tables, build plan v2 in chapter 27, requirement
+  mapping in chapter 28, ADR 016–024 in chapter 19, archive and audit rules, PESEL encryption, Git workflow, real
+  script names and `decimal(12,6)` rates; HTML sources and build script in `docs/spec/`.
+- Docs: `docs/PYTANIA-KONTROLNE.md` (control questions) and Claude Code command `/przepytaj` (oral exam practice).
+
 ### Changed
+- Docs: `README.md` separates what is ready from what is planned and shows the CI badge; `CLAUDE.md` and
+  `docs/DECISIONS.md` updated with the scope and rules settled after lab 1; ADR-010 lab scope superseded by ADR-024.
 - Presentation uses the full name `Microsoft.Maui.Controls.Application`, because `Application` now also
   names the `AutoHandel.Application` namespace.
 

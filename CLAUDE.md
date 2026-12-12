@@ -3,9 +3,10 @@
 AutoHandel is a Windows desktop ERP for a used-car dealer / consignment lot that imports cars (DE, CH, JP, USA and more).
 It is a university project (course PDAB, WSB, year 3) and a portfolio project. Author: Krystian.
 
-- Full specification: `docs/AutoHandel-dokumentacja.pdf` (Polish, 84 pages). It uses **Polish identifiers**;
-  the code uses **English** ones – translate with `docs/NAMING.md`.
-- Step-by-step plan with ready prompts: `docs/PLAN-BUDOWY.md`. Decisions and open items: `docs/DECISIONS.md`.
+- Full specification: `docs/AutoHandel-dokumentacja.pdf` (Polish, 88 pages, version 1.1; HTML sources in
+  `docs/spec/`). It uses **Polish identifiers**; the code uses **English** ones – translate with `docs/NAMING.md`.
+- Step-by-step plan with ready prompts: `docs/PLAN-BUDOWY.md` (v2, after lab 1). Decisions and open items:
+  `docs/DECISIONS.md`. Control questions: `docs/PYTANIA-KONTROLNE.md`.
 - If something is unclear, the PDF decides. If the PDF is silent, ask instead of guessing.
 - **Talk to Krystian in Polish.** Code, identifiers, comments, commit messages: English. UI texts: Polish, in
   `Resources/Strings/AppResources.resx` (never hard-coded in XAML or C#).
@@ -18,7 +19,9 @@ It is a university project (course PDAB, WSB, year 3) and a portfolio project. A
    Domain knows nothing about EF Core, MAUI, HttpClient or any NuGet package beyond the BCL.
 2. **Krystian must understand every line.** The lecturer asks oral questions about the code. Write plain code,
    no clever tricks. After each step explain in Polish: what was built, why, which lab question may come and how to answer.
-3. **Syllabus mechanisms are hand-written:** `RelayCommand`, `AsyncRelayCommand`, `ViewModelBase`
+3. **Steps marked [R] in the plan are written by Krystian himself** (the first list, form, modal and report of each
+   kind). In those steps do not write the code: explain, review, ask questions, point to the lecture example.
+   **Syllabus mechanisms are hand-written:** `RelayCommand`, `AsyncRelayCommand`, `ViewModelBase`
    (`INotifyPropertyChanged`), view-model validation (`INotifyDataErrorInfo`). CommunityToolkit.Mvvm only after the
    labs and only with explicit consent.
 4. **Small steps.** One plan step at a time. After a step: build with no warnings, tests green, propose a
@@ -28,7 +31,9 @@ It is a university project (course PDAB, WSB, year 3) and a portfolio project. A
    (`OnModelCreatingPartial`).
 6. **Schema changes only via a new script** `db/1xx_description.sql`, then `db/scaffold.ps1`. Never edit released
    scripts `001–004`. No EF migrations (database-first, as in the lecture).
-7. Out of scope: leasing and credit. No personal data in logs. No secrets in the repo.
+7. Out of scope: leasing and credit. No secrets in the repo.
+8. **No personal data in logs or in `AuditLog`** (ADR-017): a new column with personal data goes to `SensitiveColumns`.
+   PESEL only encrypted through `IPersonalDataProtector`, searched by `PeselHash`, masked in the UI (ADR-018).
 
 ## Stack
 
@@ -59,7 +64,8 @@ src/AutoHandel.Presentation/    Views/, Views/Modals/, ViewModels/, ViewModels/B
                                 converters), Navigation/, Dialogs/, Resources/Styles/ (Colors.xaml, Styles.xaml),
                                 Resources/Strings/, MauiProgram.cs, AppShell.xaml
 tests/AutoHandel.{Domain,Application,Infrastructure,Architecture}.Tests/
-docs/                adr/, AutoHandel-dokumentacja.pdf, NAMING.md, PLAN-BUDOWY.md, DECISIONS.md, manual-tests.md
+docs/                adr/, AutoHandel-dokumentacja.pdf, spec/ (PDF sources), NAMING.md, PLAN-BUDOWY.md,
+                     DECISIONS.md, PYTANIA-KONTROLNE.md, manual-tests.md, claude-commands/ (copy of .claude/commands: /krok /wyjasnij /przeglad /przepytaj)
 ```
 
 ## Commands
@@ -114,16 +120,26 @@ dotnet ef dbcontext scaffold $env:AUTOHANDEL_DB Microsoft.EntityFrameworkCore.Sq
   Reserved→ForSale|Sold.
 - **Repository + Unit of Work** (`IUnitOfWork`), **short-lived DbContext per use case** (never one context for the
   lifetime of a window).
+- **Engines + first instance by hand**: `CollectionViewModel<T>` with `TableDescriptor` for lists, `ItemViewModel<T>`
+  with `FormDescriptor` and generic `SaveRecordCommand<TEntity>` for simple tables; business operations keep their
+  own commands (ADR-022).
+- **Navigation** (ADR-020): `GoToRootAsync` (`//route`) only for menu items, `GoToAsync(route, parameters)` for details,
+  `IModalService.ShowAsync<TResult>` (`TaskCompletionSource`) for pickers in modal windows.
 - **EF interceptors**: `TimestampInterceptor`, `SoftDeleteInterceptor`, `AuditInterceptor` (→ `AuditLog`).
 - **Adapter** per integration: typed HttpClient + resilience policy, mapped to Application types.
 - **Messenger** (`WeakReferenceMessenger`) for notifications between view models.
 
 ## Database
 
-33 tables (core 16 for the labs). Conventions: PK `<Table>Id` int identity, FK `<Role>Id`, every table has
+33 tables; the labs cover **all of them** (ADR-024): lists for 33, forms for 32 (`AuditLog` is system-only,
+`PriceHistory` through the "Change price" action). Coverage matrix: appendix A of `docs/PLAN-BUDOWY.md`.
+Conventions: PK `<Table>Id` int identity, FK `<Role>Id`, every table has
 `IsActive bit DEFAULT 1`, `CreatedAt`, `UpdatedAt` (datetime2(0), UTC), `RowVersion` where edited concurrently,
 money `decimal(12,2)`, rates `decimal(12,6)` (`db/101`, see DECISIONS). Constraint names: `PK_`, `FK_Child_Parent[_Role]`, `UQ_`, `IX_`, `CK_`, `DF_`.
-Soft delete everywhere (global query filter on `IsActive`). `db/001_schema.sql` is generated by
+Soft delete everywhere = **archive, never delete** (ADR-019): named query filter `QueryFilters.SoftDelete`;
+archiving a dictionary still used by active rows returns `Result.Failure`; list projections through a required
+navigation must not hide active rows (ignore the named filter on the dictionary or use a left join).
+`db/001_schema.sql` is generated by
 `db/generate_schema.py` – before release change the generator and regenerate, after release add `1xx_*.sql` scripts.
 
 ## Tests
@@ -132,6 +148,7 @@ Soft delete everywhere (global query filter on `IsActive`). `db/001_schema.sql` 
 - Name: `Method_Condition_ExpectedResult`; Arrange / Act / Assert; one behaviour per test.
 - Application: handlers with NSubstitute. Infrastructure: database recreated from `db/` scripts.
 - Architecture: dependency rule and naming (ArchUnitNET). Never skip or disable a test to get green.
+- Lists: a query-count test per list (no N+1); a bug gets a red test first, then the fix.
 
 ## Definition of Done (check before committing)
 
@@ -139,9 +156,13 @@ Soft delete everywhere (global query filter on `IsActive`). `db/001_schema.sql` 
 - [ ] build with no warnings, all tests (incl. architecture) green, `dotnet format` clean
 - [ ] business rules tested; light and dark theme; keyboard navigation
 - [ ] `CHANGELOG.md` updated; ADR in `docs/adr/` if an architectural decision was made
-- [ ] short explanation for Krystian in Polish: what, why, likely lab question
+- [ ] no personal data in logs/`AuditLog`; new personal columns added to `SensitiveColumns`
+- [ ] short explanation for Krystian in Polish: what, why, likely lab question; new questions added to
+      `docs/PYTANIA-KONTROLNE.md`
 
 ## Git
 
-Branches `feat/...`, `fix/...`; Conventional Commits in English (`feat(purchase): add purchase wizard`).
-Krystian sets tags `lab1`…`lab5` after showing a stage. Never `push --force`, never rewrite history.
+ADR-023. `main` is protected: never commit or push to it directly. One plan step = one branch (`feat/`, `fix/`,
+`docs/`, `test/`, `chore/`) = one pull request with green CI, **squash merge**; the PR title is a Conventional
+Commit in English (`feat(purchase): add purchase wizard`). Krystian sets tags `lab1`…`lab5` on `main` after showing
+a stage and publishes a GitHub Release. Never `push --force`, never rewrite history. Ask Krystian before pushing.
