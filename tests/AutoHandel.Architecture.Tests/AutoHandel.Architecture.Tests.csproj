@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnit" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -17,8 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Architecture tests load every layer to check the dependency rule.
-         TODO(krystian): Presentation (net10.0-windows) is added when the first Presentation rule is written. -->
+    <!-- Architecture tests load every layer to check the dependency rule. Presentation targets
+         net10.0-windows (MAUI), so it cannot be referenced here: AppArchitecture reads its built dll instead. -->
     <ProjectReference Include="..\..\src\AutoHandel.Domain\AutoHandel.Domain.csproj" />
     <ProjectReference Include="..\..\src\AutoHandel.Application\AutoHandel.Application.csproj" />
     <ProjectReference Include="..\..\src\AutoHandel.Infrastructure\AutoHandel.Infrastructure.csproj" />
