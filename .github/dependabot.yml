@@ -1,0 +1,17 @@
+# Weekly update pull requests for NuGet packages (Directory.Packages.props) and GitHub Actions versions.
+# Each PR goes through CI like any other; new packages and major versions still need a decision (CLAUDE.md).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      # Minor and patch updates in one PR, majors one by one so a breaking change is easy to spot.
+      nuget-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
